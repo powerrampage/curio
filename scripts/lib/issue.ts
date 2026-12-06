@@ -1,29 +1,24 @@
-import type { Issue, SummaryLink } from '../../src/lib/types.ts';
+import type { Issue } from '../../src/lib/types.ts';
 import { toCandidate, withoutDuplicateUrls, type Candidate } from './candidates.ts';
-import { plainText } from './clean.ts';
 import { fetchText } from './http.ts';
 import { parseFeed } from './parse.ts';
-import { pickArticle, pickSummaryLinks } from './select.ts';
-import type { FullTextSource, SummarySource } from './sources.ts';
+import { pickArticle } from './select.ts';
+import type { FullTextSource } from './sources.ts';
 
 const wordsPerMinute = 200;
 
 export interface IssueRequest {
   date: string;
   alreadyPublished: Set<string>;
-  fullTextSources: FullTextSource[];
-  summarySources: SummarySource[];
+  sources: FullTextSource[];
 }
 
 export class NoSourcesReachable extends Error {}
 
 export async function buildIssue(request: IssueRequest): Promise<Issue | undefined> {
-  const candidates = await fetchCandidates(request.fullTextSources);
+  const candidates = await fetchCandidates(request.sources);
   const article = pickArticle(candidates, request.date, request.alreadyPublished);
-  if (!article) return undefined;
-
-  const summaryLinks = await fetchSummaryLinks(request.summarySources);
-  return toIssue(article, request.date, pickSummaryLinks(summaryLinks, request.date));
+  return article && toIssue(article, request.date);
 }
 
 async function fetchCandidates(sources: FullTextSource[]): Promise<Candidate[]> {
@@ -34,7 +29,7 @@ async function fetchCandidates(sources: FullTextSource[]): Promise<Candidate[]> 
     else console.warn(`Skipping ${sources[index].url}: ${errorMessage(result.reason)}`);
   });
   if (results.every((result) => result.status === 'rejected')) {
-    throw new NoSourcesReachable('No full-text feed could be fetched');
+    throw new NoSourcesReachable('No feed could be fetched');
   }
   return withoutDuplicateUrls(candidates);
 }
@@ -44,27 +39,7 @@ async function fetchSourceCandidates(source: FullTextSource): Promise<Candidate[
   return entries.map((entry) => toCandidate(entry, source));
 }
 
-async function fetchSummaryLinks(sources: SummarySource[]): Promise<SummaryLink[][]> {
-  return Promise.all(sources.map(fetchSourceSummaryLinks));
-}
-
-async function fetchSourceSummaryLinks(source: SummarySource): Promise<SummaryLink[]> {
-  try {
-    const entries = parseFeed(await fetchText(source.url));
-    return entries.map((entry) => ({
-      title: entry.title,
-      url: entry.url,
-      publisher: source.publisher,
-      published: entry.published,
-      summary: plainText(entry.summary),
-    }));
-  } catch (error) {
-    console.warn(`Skipping ${source.url}: ${errorMessage(error)}`);
-    return [];
-  }
-}
-
-function toIssue(article: Candidate, date: string, alsoWorthReading: SummaryLink[]): Issue {
+function toIssue(article: Candidate, date: string): Issue {
   return {
     date,
     title: article.title,
@@ -79,7 +54,6 @@ function toIssue(article: Candidate, date: string, alsoWorthReading: SummaryLink
     html: article.html,
     license: article.publisher.license,
     counterPixelUrl: article.publisher.counterPixelUrl?.(article.url),
-    alsoWorthReading: alsoWorthReading.filter((link) => link.url !== article.url),
   };
 }
 

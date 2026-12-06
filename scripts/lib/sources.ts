@@ -12,11 +12,6 @@ export interface FullTextSource {
   topic: Topic;
 }
 
-export interface SummarySource {
-  url: string;
-  publisher: string;
-}
-
 const theConversation: Publisher = {
   name: 'The Conversation',
   license: {
@@ -31,11 +26,6 @@ export const fullTextSources: FullTextSource[] = [
   { url: 'https://theconversation.com/us/health/articles.atom', publisher: theConversation, topic: 'Health' },
   { url: 'https://theconversation.com/us/environment/articles.atom', publisher: theConversation, topic: 'Environment' },
   { url: 'https://theconversation.com/us/arts/articles.atom', publisher: theConversation, topic: 'Culture' },
-];
-
-export const summarySources: SummarySource[] = [
-  { url: 'https://www.sciencedaily.com/rss/top/science.xml', publisher: 'ScienceDaily' },
-  { url: 'https://www.bbc.com/future/feed.rss', publisher: 'BBC Future' },
 ];
 
 function conversationCounterPixel(articleUrl: string): string | undefined {

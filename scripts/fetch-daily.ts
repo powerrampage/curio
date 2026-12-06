@@ -1,6 +1,6 @@
 import { hasIssue, saveIssue, skipIssue, usedUrls } from './lib/archive.ts';
 import { buildIssue, NoSourcesReachable } from './lib/issue.ts';
-import { fullTextSources, summarySources } from './lib/sources.ts';
+import { fullTextSources } from './lib/sources.ts';
 
 const today = new Date().toISOString().slice(0, 10);
 const replaceToday = process.argv.includes('--replace');
@@ -14,8 +14,7 @@ async function main(): Promise<void> {
   const issue = await buildIssue({
     date: today,
     alreadyPublished: await usedUrls(),
-    fullTextSources,
-    summarySources,
+    sources: fullTextSources,
   });
 
   if (!issue) {

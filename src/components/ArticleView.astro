@@ -1,5 +1,5 @@
 ---
-import { formatAuthors, formatIssueDate, formatLongDate, formatShortDate } from '../lib/format.ts';
+import { formatAuthors, formatIssueDate, formatLongDate } from '../lib/format.ts';
 import { issueNumber } from '../lib/issues.ts';
 import type { Issue } from '../lib/types.ts';
 
@@ -29,84 +29,49 @@ const byline = issue.authors.length > 0 ? `By ${formatAuthors(issue.authors)}` :
     </p>
     <h1>{issue.title}</h1>
     {issue.summary && <p class="dek">{issue.summary}</p>}
-    <p class="byline">
-      {byline && <span>{byline}</span>}
-      <a href={issue.url} target="_blank" rel="noopener">{issue.publisher}</a>
-    </p>
+    <div class="byline">
+      <p class="credits">
+        {byline && <span>{byline}</span>}
+        <a href={issue.url} target="_blank" rel="noopener">{issue.publisher}</a>
+        <a href={issue.license.url} target="_blank" rel="noopener license">{issue.license.name}</a>
+      </p>
+      <button type="button" class="save-toggle" aria-pressed="false">
+        <span data-off>Save</span><span data-on>Saved</span>
+      </button>
+    </div>
   </header>
 
   <div class="prose" set:html={issue.html} />
+  <div data-reading-end aria-hidden="true"></div>
 
   {issue.counterPixelUrl && (
     <img class="counter-pixel" src={issue.counterPixelUrl} alt="" width="1" height="1" referrerpolicy="no-referrer-when-downgrade" />
   )}
-
-  <footer class="article-end" data-reading-end>
-    <div class="source">
-      <p>
-        Originally published by <strong>{issue.publisher}</strong> on {formatLongDate(issue.published)}. Republished in full, unedited
-        and without images, under <a href={issue.license.url} target="_blank" rel="noopener">{issue.license.name}</a>.
-      </p>
-      <a class="original-link" href={issue.url} target="_blank" rel="noopener">Read the original ↗</a>
-    </div>
-    <div class="actions">
-      <button type="button" class="action" data-list="saved" aria-pressed="false">
-        <span data-off>Save for later</span><span data-on>Saved</span>
-      </button>
-      <button type="button" class="action" data-list="read" aria-pressed="false">
-        <span data-off>Mark as read</span><span data-on>Read</span>
-      </button>
-    </div>
-  </footer>
 </article>
 
-{issue.alsoWorthReading.length > 0 && (
-  <aside class="also">
-    <h2>Also worth a look</h2>
-    <ul>
-      {issue.alsoWorthReading.map((link) => (
-        <li>
-          <a href={link.url} target="_blank" rel="noopener">{link.title}</a>
-          <p class="also-meta">Summary from {link.publisher} · {formatShortDate(link.published)}</p>
-          {link.summary && <p class="also-summary">{link.summary}</p>}
-        </li>
-      ))}
-    </ul>
-  </aside>
-)}
-
 <script>
-  import { add, includes, toggle, type ListName } from '../lib/reading-list.ts';
+  import { add, includes, toggle } from '../lib/reading-list.ts';
 
   const article = document.querySelector<HTMLElement>('.article');
+  const saveToggle = document.querySelector<HTMLButtonElement>('.save-toggle');
+  const end = document.querySelector('[data-reading-end]');
 
-  if (article) {
+  if (article && saveToggle && end) {
     const entry = { date: article.dataset.date ?? '', title: article.dataset.title ?? '' };
-    const buttons = document.querySelectorAll<HTMLButtonElement>('.action');
 
-    const render = () => {
-      for (const button of buttons) {
-        button.setAttribute('aria-pressed', String(includes(button.dataset.list as ListName, entry)));
-      }
-    };
+    const render = () => saveToggle.setAttribute('aria-pressed', String(includes('saved', entry)));
 
-    for (const button of buttons) {
-      button.addEventListener('click', () => {
-        toggle(button.dataset.list as ListName, entry);
-        render();
-      });
-    }
+    saveToggle.addEventListener('click', () => {
+      toggle('saved', entry);
+      render();
+    });
 
-    const end = document.querySelector('[data-reading-end]');
-    if (end) {
-      const observer = new IntersectionObserver(([visible]) => {
-        if (!visible.isIntersecting) return;
-        add('read', entry);
-        render();
-        observer.disconnect();
-      });
-      observer.observe(end);
-    }
+    const observer = new IntersectionObserver(([visible]) => {
+      if (!visible.isIntersecting) return;
+      add('read', entry);
+      observer.disconnect();
+    });
+    observer.observe(end);
 
     render();
   }

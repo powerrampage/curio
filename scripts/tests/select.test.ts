@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { SummaryLink, Topic } from '../../src/lib/types.ts';
+import type { Topic } from '../../src/lib/types.ts';
 import type { Candidate } from '../lib/candidates.ts';
-import { pickArticle, pickSummaryLinks, topicRotationFor } from '../lib/select.ts';
+import { pickArticle, topicRotationFor } from '../lib/select.ts';
 import type { Publisher } from '../lib/sources.ts';
 
 const issueDate = '2026-12-06';
@@ -24,10 +24,6 @@ function candidate(overrides: Partial<Candidate> & { topic: Topic }): Candidate 
     publisher,
     ...overrides,
   };
-}
-
-function summaryLink(publisherName: string, published: string): SummaryLink {
-  return { title: `${publisherName} ${published}`, url: `https://example.org/${publisherName}/${published}`, publisher: publisherName, published, summary: '' };
 }
 
 describe('topicRotationFor', () => {
@@ -77,18 +73,5 @@ describe('pickArticle', () => {
     ];
 
     expect(pickArticle(rejected, issueDate, new Set(['https://example.org/already-read']))).toBeUndefined();
-  });
-});
-
-describe('pickSummaryLinks', () => {
-  it('takes recent links from each source in turn', () => {
-    const scienceDaily = [summaryLink('A', '2026-12-05T10:00:00.000Z'), summaryLink('A', '2026-12-06T10:00:00.000Z'), summaryLink('A', '2026-12-04T10:00:00.000Z')];
-    const bbc = [summaryLink('B', '2026-12-03T10:00:00.000Z'), summaryLink('B', '2026-10-01T10:00:00.000Z')];
-
-    expect(pickSummaryLinks([scienceDaily, bbc], issueDate).map((link) => link.title)).toEqual([
-      'A 2026-12-06T10:00:00.000Z',
-      'B 2026-12-03T10:00:00.000Z',
-      'A 2026-12-05T10:00:00.000Z',
-    ]);
   });
 });

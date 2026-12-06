@@ -1,6 +1,6 @@
 # Curio
 
-One worthwhile article about the real world, every day. Curio shows a single article in a quiet reading view, plus a few summary links to other good reads. You can save articles for later and keep track of what you've read. The **Aa** menu lets you change text size, font (Literata serif or Atkinson Hyperlegible sans) and background (auto, paper, sepia or night), and your choice is remembered in the browser.
+One worthwhile article about the real world, every day. Curio shows a single article in a quiet reading view. You can save articles for later and keep track of what you've read. The **Aa** menu lets you change text size, font (Literata serif or Atkinson Hyperlegible sans) and background (auto, paper, sepia or night), and your choice is remembered in the browser.
 
 It's a static [Astro](https://astro.build) site. A GitHub Action adds a new issue each morning and Vercel redeploys it. There's no database, no server and nothing to pay for.
 
@@ -11,7 +11,7 @@ Curio never writes, rewrites or summarises anything itself. Titles, authors, dat
 | Source | Used for | Why |
 | --- | --- | --- |
 | [The Conversation](https://theconversation.com) (science, health, environment, arts) | Full article | Published under [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/). Curio republishes the text unedited, credits the authors, links to the original and includes The Conversation's required page-view counter. |
-| [ScienceDaily](https://www.sciencedaily.com), [BBC Future](https://www.bbc.com/future) | "Also worth a look" | Their terms only allow a headline and summary with a link. Each one is labelled "Summary from …". |
+| ScienceDaily, BBC Future | Not used | Their terms only allow a headline and summary with a link, not the full text. |
 | NASA | Not used | Public domain, but most posts are press releases full of mission jargon and hard to read. |
 | Smithsonian, News in Levels, Newslish | Not used | Their terms forbid republishing, and their feeds only carry short teasers. |
 

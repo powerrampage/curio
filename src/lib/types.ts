@@ -7,14 +7,6 @@ export interface License {
   url: string;
 }
 
-export interface SummaryLink {
-  title: string;
-  url: string;
-  publisher: string;
-  published: string;
-  summary: string;
-}
-
 export interface Issue {
   date: string;
   title: string;
@@ -29,5 +21,4 @@ export interface Issue {
   html: string;
   license: License;
   counterPixelUrl?: string;
-  alsoWorthReading: SummaryLink[];
 }
