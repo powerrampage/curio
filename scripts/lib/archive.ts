@@ -23,8 +23,12 @@ export async function saveIssue(issue: Issue): Promise<string> {
   return filePath;
 }
 
+export async function readIssue(date: string): Promise<Issue> {
+  return JSON.parse(await readFile(issuePath(date), 'utf8')) as Issue;
+}
+
 export async function skipIssue(date: string): Promise<Issue> {
-  const issue = JSON.parse(await readFile(issuePath(date), 'utf8')) as Issue;
+  const issue = await readIssue(date);
   const skipped = await readSkippedUrls();
   await writeFile(skippedPath, `${JSON.stringify([...skipped, issue.url], null, 2)}\n`);
   return issue;

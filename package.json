@@ -11,6 +11,8 @@
     "preview": "astro preview",
     "fetch": "node --env-file-if-exists=.env scripts/fetch-daily.ts",
     "fetch:another": "node --env-file-if-exists=.env scripts/fetch-daily.ts --replace",
+    "remind": "node --env-file-if-exists=.env scripts/remind.ts",
+    "telegram:chat": "node --env-file-if-exists=.env scripts/telegram-chat.ts",
     "test": "vitest run",
     "check": "astro check"
   },
