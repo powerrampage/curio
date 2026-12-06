@@ -13,7 +13,7 @@
   --sans: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
   --reading-font: var(--serif);
   --text-size: 1.25rem;
-  --column: 44rem;
+  --column: 52rem;
 }
 
 :root[data-theme='paper'] {
