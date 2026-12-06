@@ -1,0 +1,16 @@
+---
+import ArticleView from '../components/ArticleView.astro';
+import Base from '../layouts/Base.astro';
+import { latestIssue } from '../lib/issues.ts';
+---
+
+<Base description={latestIssue?.summary}>
+  {latestIssue ? (
+    <ArticleView issue={latestIssue} />
+  ) : (
+    <section class="empty">
+      <h1>The first issue is on its way.</h1>
+      <p>A new article arrives every morning.</p>
+    </section>
+  )}
+</Base>

@@ -1,0 +1,111 @@
+---
+import { formatAuthors, formatIssueDate, formatLongDate, formatShortDate } from '../lib/format.ts';
+import { issueNumber } from '../lib/issues.ts';
+import type { Issue } from '../lib/types.ts';
+
+interface Props {
+  issue: Issue;
+}
+
+const { issue } = Astro.props;
+const byline = issue.authors.length > 0 ? `By ${formatAuthors(issue.authors)}` : undefined;
+---
+
+<p class="issue-line">
+  <span>No. {issueNumber(issue)}</span>
+  <time datetime={issue.date}>{formatIssueDate(issue.date)}</time>
+</p>
+
+<article class="article" data-date={issue.date} data-title={issue.title}>
+  <header class="article-header">
+    <p class="kicker">
+      <span class="topic">{issue.topic}</span>
+      <span aria-hidden="true">·</span>
+      <time datetime={issue.published}>{formatLongDate(issue.published)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{issue.readingMinutes} min read</span>
+    </p>
+    <h1>{issue.title}</h1>
+    {issue.summary && <p class="dek">{issue.summary}</p>}
+    <p class="byline">
+      {byline && <span>{byline}</span>}
+      <a href={issue.url} target="_blank" rel="noopener">{issue.publisher}</a>
+    </p>
+  </header>
+
+  <div class="prose" set:html={issue.html} />
+
+  {issue.counterPixelUrl && (
+    <img class="counter-pixel" src={issue.counterPixelUrl} alt="" width="1" height="1" referrerpolicy="no-referrer-when-downgrade" />
+  )}
+
+  <footer class="article-end" data-reading-end>
+    <div class="source">
+      <p>
+        Originally published by <strong>{issue.publisher}</strong> on {formatLongDate(issue.published)}. Republished in full, unedited
+        and without images, under <a href={issue.license.url} target="_blank" rel="noopener">{issue.license.name}</a>.
+      </p>
+      <a class="original-link" href={issue.url} target="_blank" rel="noopener">Read the original ↗</a>
+    </div>
+    <div class="actions">
+      <button type="button" class="action" data-list="saved" aria-pressed="false">
+        <span data-off>Save for later</span><span data-on>Saved</span>
+      </button>
+      <button type="button" class="action" data-list="read" aria-pressed="false">
+        <span data-off>Mark as read</span><span data-on>Read</span>
+      </button>
+    </div>
+  </footer>
+</article>
+
+{issue.alsoWorthReading.length > 0 && (
+  <aside class="also">
+    <h2>Also worth a look</h2>
+    <ul>
+      {issue.alsoWorthReading.map((link) => (
+        <li>
+          <a href={link.url} target="_blank" rel="noopener">{link.title}</a>
+          <p class="also-meta">Summary from {link.publisher} · {formatShortDate(link.published)}</p>
+          {link.summary && <p class="also-summary">{link.summary}</p>}
+        </li>
+      ))}
+    </ul>
+  </aside>
+)}
+
+<script>
+  import { add, includes, toggle, type ListName } from '../lib/reading-list.ts';
+
+  const article = document.querySelector<HTMLElement>('.article');
+
+  if (article) {
+    const entry = { date: article.dataset.date ?? '', title: article.dataset.title ?? '' };
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.action');
+
+    const render = () => {
+      for (const button of buttons) {
+        button.setAttribute('aria-pressed', String(includes(button.dataset.list as ListName, entry.date)));
+      }
+    };
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        toggle(button.dataset.list as ListName, entry);
+        render();
+      });
+    }
+
+    const end = document.querySelector('[data-reading-end]');
+    if (end) {
+      const observer = new IntersectionObserver(([visible]) => {
+        if (!visible.isIntersecting) return;
+        add('read', entry);
+        render();
+        observer.disconnect();
+      });
+      observer.observe(end);
+    }
+
+    render();
+  }
+</script>

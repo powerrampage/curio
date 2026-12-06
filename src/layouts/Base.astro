@@ -1,0 +1,43 @@
+---
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/newsreader/opsz-italic.css';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = 'One worthwhile article about the real world, every day.' } = Astro.props;
+const pageTitle = title ? `${title} · Curio` : 'Curio · One article a day';
+const currentPath = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <header class="masthead">
+      <a class="wordmark" href="/">Curio</a>
+      <nav>
+        <a href="/library/" aria-current={currentPath.startsWith('/library') ? 'page' : undefined}>Library</a>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="colophon">
+      <p>
+        Curio picks one article a day from publishers who allow it to be shared: The Conversation (CC BY-ND) and NASA (public
+        domain). Every article belongs to its authors and links back to the original.
+      </p>
+    </footer>
+  </body>
+</html>

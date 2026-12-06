@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import { formatLongDate } from '../lib/format.ts';
+import { issueNumber, issuePath, issues } from '../lib/issues.ts';
+---
+
+<Base title="Library">
+  <div class="library">
+    <h1>Library</h1>
+
+    <section class="shelf">
+      <h2>Saved</h2>
+      <ul class="shelf-list" data-shelf="saved"></ul>
+      <p class="shelf-empty" data-empty="saved">Nothing saved yet. Use “Save for later” at the end of an article.</p>
+    </section>
+
+    <section class="shelf">
+      <h2>Read</h2>
+      <ul class="shelf-list" data-shelf="read"></ul>
+      <p class="shelf-empty" data-empty="read">Articles you finish will appear here.</p>
+    </section>
+
+    <section class="shelf">
+      <h2>All issues</h2>
+      <ol class="issue-list">
+        {issues.map((issue) => (
+          <li data-date={issue.date}>
+            <span class="issue-number">No. {issueNumber(issue)}</span>
+            <a href={issuePath(issue)}>{issue.title}</a>
+            <span class="issue-meta">
+              {issue.topic} · {formatLongDate(issue.date)} · {issue.readingMinutes} min
+              <span class="badge" data-badge="saved" hidden>Saved</span>
+              <span class="badge" data-badge="read" hidden>Read</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { entries, includes, remove, type ListName } from '../lib/reading-list.ts';
+
+  const lists: ListName[] = ['saved', 'read'];
+
+  function shelfItem(list: ListName, date: string, title: string): HTMLLIElement {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = `/a/${date}/`;
+    link.textContent = title;
+    item.append(link);
+
+    if (list === 'saved') {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'remove';
+      button.textContent = 'Remove';
+      button.addEventListener('click', () => {
+        remove('saved', date);
+        render();
+      });
+      item.append(button);
+    }
+    return item;
+  }
+
+  function renderShelf(list: ListName): void {
+    const shelf = document.querySelector<HTMLUListElement>(`[data-shelf="${list}"]`);
+    const emptyMessage = document.querySelector<HTMLElement>(`[data-empty="${list}"]`);
+    if (!shelf || !emptyMessage) return;
+
+    const listEntries = entries(list);
+    shelf.replaceChildren(...listEntries.map((entry) => shelfItem(list, entry.date, entry.title)));
+    emptyMessage.hidden = listEntries.length > 0;
+  }
+
+  function renderBadges(): void {
+    for (const item of document.querySelectorAll<HTMLElement>('.issue-list li')) {
+      for (const list of lists) {
+        const badge = item.querySelector<HTMLElement>(`[data-badge="${list}"]`);
+        if (badge) badge.hidden = !includes(list, item.dataset.date ?? '');
+      }
+    }
+  }
+
+  function render(): void {
+    lists.forEach(renderShelf);
+    renderBadges();
+  }
+
+  render();
+</script>

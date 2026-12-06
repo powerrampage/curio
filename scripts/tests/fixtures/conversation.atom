@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xml:lang="en-US" xmlns="http://www.w3.org/2005/Atom">
+  <id>tag:theconversation.com,2011:/us/health/articles</id>
+  <title>Health – The Conversation</title>
+  <updated>2026-12-05T13:00:00Z</updated>
+  <entry>
+    <id>tag:theconversation.com,2011:article/271234</id>
+    <published>2026-12-05T13:00:00Z</published>
+    <updated>2026-12-05T13:10:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://theconversation.com/why-walking-helps-you-think-271234"/>
+    <title>Why walking helps you think &#8211; a researcher&#8217;s view</title>
+    <summary>Placeholder summary &amp; nothing more.</summary>
+    <content type="html">&lt;figure&gt;&lt;img src="https://images.theconversation.com/x.jpg"&gt;&lt;figcaption&gt;Photo caption &lt;span class="attribution"&gt;Getty Images&lt;/span&gt;&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;First paragraph with a &lt;a href="https://example.org/study"&gt;study link&lt;/a&gt;.&lt;/p&gt;&lt;h2&gt;A heading&lt;/h2&gt;&lt;p&gt;Second &lt;em&gt;paragraph&lt;/em&gt;.&lt;/p&gt;&lt;p&gt;&lt;/p&gt;</content>
+    <author>
+      <name>Ada Example</name>
+    </author>
+    <author>
+      <name>Ben Example</name>
+    </author>
+  </entry>
+</feed>

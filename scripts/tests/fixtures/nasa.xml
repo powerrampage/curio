@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	 xmlns:apod="https://science.nasa.gov/apod/"xmlns:media="http://search.yahoo.com/mrss/" >
+<channel>
+	<title>NASA Science</title>
+	<item>
+		<title>Pixels &#038; Parcels &#8211; Managing Water</title>
+		<link>https://science.nasa.gov/earth/pixels-and-parcels/</link>
+		<dc:creator><![CDATA[Jane Writer]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 15:01:22 +0000</pubDate>
+		<category><![CDATA[Earth]]></category>
+		<category><![CDATA[Landsat]]></category>
+		<description><![CDATA[First sentence of the post. Second sentence that the feed cut [&#8230;]]]></description>
+		<content:encoded><![CDATA[<div class="hds-module wp-block-nasa-blocks-article-intro"><p class="label">4 min read</p><h1>Another article title</h1></div>
+<div class="hds-media hds-module wp-block-image"><figure><a href="https://images-assets.nasa.gov/image.jpg"><img src="https://images-assets.nasa.gov/image.jpg" /></a></figure><figcaption><div class="hds-credits">Credit: NASA</div></figcaption></div>
+<p class="wp-block-paragraph">Opening paragraph about <a href="/landsat/">Landsat</a> data.</p>
+<p class="wp-block-paragraph"></p>
+<div class="wp-block-nasa-blocks-blockquote"><h2>A pull quote repeated from the text.</h2></div>
+<p class="wp-block-paragraph">Closing paragraph.<br>&nbsp;<br>With a second line.</p>]]></content:encoded>
+	</item>
+</channel>
+</rss>

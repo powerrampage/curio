@@ -1,0 +1,20 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ArticleView from '../../components/ArticleView.astro';
+import Base from '../../layouts/Base.astro';
+import { issues } from '../../lib/issues.ts';
+import type { Issue } from '../../lib/types.ts';
+
+export const getStaticPaths = (() =>
+  issues.map((issue) => ({ params: { date: issue.date }, props: { issue } }))) satisfies GetStaticPaths;
+
+interface Props {
+  issue: Issue;
+}
+
+const { issue } = Astro.props;
+---
+
+<Base title={issue.title} description={issue.summary}>
+  <ArticleView issue={issue} />
+</Base>
