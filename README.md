@@ -32,6 +32,8 @@ Images are always removed. News photos in these feeds are usually licensed from 
 4. Rotates the topic each day: Science → Health → Environment → Culture. Within today's topic it picks the easiest article to read, and if nothing fits it falls back to the next topic. The pick is deterministic, so running it twice on the same day gives the same article.
 5. Writes the result to `data/issues/YYYY-MM-DD.json`. If nothing qualifies, it writes nothing and the site keeps showing the latest issue.
 
+Don't fancy today's pick? `npm run fetch:another` replaces it with the next-best article. The skipped article goes into `data/skipped.json` so it won't be picked again.
+
 The site reads every file in `data/issues/`. The newest issue goes on the home page and every issue gets a permanent page at `/a/YYYY-MM-DD/`. Saved and read articles live in your browser's localStorage.
 
 ## Run locally
@@ -47,6 +49,7 @@ Other commands:
 npm test           # unit tests for parsing, cleaning and selection
 npm run check      # type check
 npm run fetch      # fetch today's issue into data/issues/
+npm run fetch:another  # swap today's issue for a different article
 npm run build      # static site in dist/
 ```
 
