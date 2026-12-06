@@ -29,7 +29,7 @@ import { issueNumber, issuePath, issues } from '../lib/issues.ts';
             <span class="issue-number">No. {issueNumber(issue)}</span>
             <a href={issuePath(issue)}>{issue.title}</a>
             <span class="issue-meta">
-              {issue.topic} · {formatLongDate(issue.date)} · {issue.readingMinutes} min
+              {issue.topic} · {formatLongDate(issue.date)} · {issue.format === 'full-text' ? `${issue.readingMinutes} min` : issue.publisher}
               <span class="badge" data-badge="saved" hidden>Saved</span>
               <span class="badge" data-badge="read" hidden>Read</span>
             </span>

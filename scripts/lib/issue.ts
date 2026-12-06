@@ -3,14 +3,14 @@ import { toCandidate, withoutDuplicateUrls, type Candidate } from './candidates.
 import { fetchText } from './http.ts';
 import { parseFeed } from './parse.ts';
 import { pickArticle } from './select.ts';
-import type { FullTextSource } from './sources.ts';
+import type { Source } from './sources.ts';
 
 const wordsPerMinute = 200;
 
 export interface IssueRequest {
   date: string;
   alreadyPublished: Set<string>;
-  sources: FullTextSource[];
+  sources: Source[];
 }
 
 export class NoSourcesReachable extends Error {}
@@ -21,7 +21,7 @@ export async function buildIssue(request: IssueRequest): Promise<Issue | undefin
   return article && toIssue(article, request.date);
 }
 
-async function fetchCandidates(sources: FullTextSource[]): Promise<Candidate[]> {
+async function fetchCandidates(sources: Source[]): Promise<Candidate[]> {
   const results = await Promise.allSettled(sources.map(fetchSourceCandidates));
   const candidates: Candidate[] = [];
   results.forEach((result, index) => {
@@ -34,26 +34,34 @@ async function fetchCandidates(sources: FullTextSource[]): Promise<Candidate[]> 
   return withoutDuplicateUrls(candidates);
 }
 
-async function fetchSourceCandidates(source: FullTextSource): Promise<Candidate[]> {
+async function fetchSourceCandidates(source: Source): Promise<Candidate[]> {
   const entries = parseFeed(await fetchText(source.url));
   return entries.map((entry) => toCandidate(entry, source));
 }
 
 function toIssue(article: Candidate, date: string): Issue {
-  return {
+  const { source } = article;
+  const common = {
     date,
     title: article.title,
     url: article.url,
-    publisher: article.publisher.name,
+    publisher: source.publisher,
     authors: article.authors,
     published: article.published,
-    topic: article.topic,
+    topic: source.topic,
     summary: article.summary,
+  };
+
+  if (source.format === 'summary') return { ...common, format: 'summary' };
+
+  return {
+    ...common,
+    format: 'full-text',
     wordCount: article.wordCount,
     readingMinutes: Math.max(1, Math.round(article.wordCount / wordsPerMinute)),
     html: article.html,
-    license: article.publisher.license,
-    counterPixelUrl: article.publisher.counterPixelUrl?.(article.url),
+    license: source.license,
+    counterPixelUrl: source.counterPixelUrl?.(article.url),
   };
 }
 

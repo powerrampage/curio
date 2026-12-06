@@ -19,6 +19,12 @@ const nonReadingSelectors = [
   'form',
   'table',
   'h1',
+  '.tagline',
+  '.originally-published',
+  '.wp-caption',
+  '.gv-rss-footer',
+  '.twitter-tweet',
+  '.instagram-media',
 ];
 
 const readingTags = ['p', 'h2', 'h3', 'h4', 'blockquote', 'ul', 'ol', 'li', 'a', 'em', 'strong', 'b', 'i', 'sup', 'sub', 'br'];

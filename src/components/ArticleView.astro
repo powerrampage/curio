@@ -9,6 +9,7 @@ interface Props {
 
 const { issue } = Astro.props;
 const byline = issue.authors.length > 0 ? `By ${formatAuthors(issue.authors)}` : undefined;
+const isFullText = issue.format === 'full-text';
 ---
 
 <div class="reading-progress" aria-hidden="true"></div>
@@ -25,15 +26,15 @@ const byline = issue.authors.length > 0 ? `By ${formatAuthors(issue.authors)}` :
       <span aria-hidden="true">·</span>
       <time datetime={issue.published}>{formatLongDate(issue.published)}</time>
       <span aria-hidden="true">·</span>
-      <span>{issue.readingMinutes} min read</span>
+      <span>{isFullText ? `${issue.readingMinutes} min read` : `Read on ${issue.publisher}`}</span>
     </p>
     <h1>{issue.title}</h1>
-    {issue.summary && <p class="dek">{issue.summary}</p>}
+    {isFullText && issue.summary && <p class="dek">{issue.summary}</p>}
     <div class="byline">
       <p class="credits">
         {byline && <span>{byline}</span>}
         <a href={issue.url} target="_blank" rel="noopener">{issue.publisher}</a>
-        <a href={issue.license.url} target="_blank" rel="noopener license">{issue.license.name}</a>
+        {isFullText && <a href={issue.license.url} target="_blank" rel="noopener license">{issue.license.name}</a>}
       </p>
       <button type="button" class="save-toggle" aria-pressed="false">
         <span data-off>Save</span><span data-on>Saved</span>
@@ -41,11 +42,22 @@ const byline = issue.authors.length > 0 ? `By ${formatAuthors(issue.authors)}` :
     </div>
   </header>
 
-  <div class="prose" set:html={issue.html} />
-  <div data-reading-end aria-hidden="true"></div>
-
-  {issue.counterPixelUrl && (
-    <img class="counter-pixel" src={issue.counterPixelUrl} alt="" width="1" height="1" referrerpolicy="no-referrer-when-downgrade" />
+  {issue.format === 'full-text' ? (
+    <>
+      <div class="prose" set:html={issue.html} />
+      <div data-reading-end aria-hidden="true"></div>
+      {issue.counterPixelUrl && (
+        <img class="counter-pixel" src={issue.counterPixelUrl} alt="" width="1" height="1" referrerpolicy="no-referrer-when-downgrade" />
+      )}
+    </>
+  ) : (
+    <section class="summary-panel">
+      <p class="summary-label">Summary from {issue.publisher}</p>
+      <p class="summary-text">{issue.summary}</p>
+      <a class="read-on" href={issue.url} target="_blank" rel="noopener" data-read-link>
+        Read the full article on {issue.publisher} ↗
+      </a>
+    </section>
   )}
 </article>
 
@@ -54,9 +66,8 @@ const byline = issue.authors.length > 0 ? `By ${formatAuthors(issue.authors)}` :
 
   const article = document.querySelector<HTMLElement>('.article');
   const saveToggle = document.querySelector<HTMLButtonElement>('.save-toggle');
-  const end = document.querySelector('[data-reading-end]');
 
-  if (article && saveToggle && end) {
+  if (article && saveToggle) {
     const entry = { date: article.dataset.date ?? '', title: article.dataset.title ?? '' };
 
     const render = () => saveToggle.setAttribute('aria-pressed', String(includes('saved', entry)));
@@ -66,12 +77,17 @@ const byline = issue.authors.length > 0 ? `By ${formatAuthors(issue.authors)}` :
       render();
     });
 
-    const observer = new IntersectionObserver(([visible]) => {
-      if (!visible.isIntersecting) return;
-      add('read', entry);
-      observer.disconnect();
-    });
-    observer.observe(end);
+    document.querySelector('[data-read-link]')?.addEventListener('click', () => add('read', entry));
+
+    const end = document.querySelector('[data-reading-end]');
+    if (end) {
+      const observer = new IntersectionObserver(([visible]) => {
+        if (!visible.isIntersecting) return;
+        add('read', entry);
+        observer.disconnect();
+      });
+      observer.observe(end);
+    }
 
     render();
   }

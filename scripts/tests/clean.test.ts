@@ -24,6 +24,12 @@ describe('cleanArticleHtml', () => {
     expect(html).toBe('<p>Read <a href="https://theconversation.com/more" target="_blank" rel="noopener">more</a>.</p>');
   });
 
+  it('strips Global Voices page furniture and embedded posts', () => {
+    const [entry] = parseFeed(fixture('globalvoices.rss'));
+
+    expect(cleanArticleHtml(entry.html, entry.url)).toBe('<p>The story begins.</p>\n<p>The story ends.</p>');
+  });
+
   it('removes unsafe markup', () => {
     const html = cleanArticleHtml('<p onclick="x()">Hi<script>alert(1)</script> <a href="javascript:alert(1)">there</a></p>', 'https://example.org/');
 

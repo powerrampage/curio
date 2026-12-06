@@ -1,6 +1,6 @@
 import { hasIssue, saveIssue, skipIssue, usedUrls } from './lib/archive.ts';
 import { buildIssue, NoSourcesReachable } from './lib/issue.ts';
-import { fullTextSources } from './lib/sources.ts';
+import { sources } from './lib/sources.ts';
 
 const today = new Date().toISOString().slice(0, 10);
 const replaceToday = process.argv.includes('--replace');
@@ -14,7 +14,7 @@ async function main(): Promise<void> {
   const issue = await buildIssue({
     date: today,
     alreadyPublished: await usedUrls(),
-    sources: fullTextSources,
+    sources,
   });
 
   if (!issue) {
@@ -28,7 +28,8 @@ async function main(): Promise<void> {
   }
 
   const filePath = await saveIssue(issue);
-  console.log(`Saved "${issue.title}" (${issue.publisher}, ${issue.readingMinutes} min) to ${filePath}`);
+  const length = issue.format === 'full-text' ? `${issue.readingMinutes} min` : 'summary and link';
+  console.log(`Saved "${issue.title}" (${issue.topic}, ${issue.publisher}, ${length}) to ${filePath}`);
 }
 
 main().catch((error) => {

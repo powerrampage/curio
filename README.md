@@ -8,31 +8,51 @@ It's a static [Astro](https://astro.build) site. A GitHub Action adds a new issu
 
 Curio never writes, rewrites or summarises anything itself. Titles, authors, dates, summaries and links are copied unchanged from the publishers' own feeds.
 
-| Source | Used for | Why |
-| --- | --- | --- |
-| [The Conversation](https://theconversation.com) (science, health, environment, arts) | Full article | Published under [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/). Curio republishes the text unedited, credits the authors, links to the original and includes The Conversation's required page-view counter. |
-| ScienceDaily, BBC Future | Not used | Their terms only allow a headline and summary with a link, not the full text. |
-| NASA | Not used | Public domain, but most posts are press releases full of mission jargon and hard to read. |
-| Smithsonian, News in Levels, Newslish | Not used | Their terms forbid republishing, and their feeds only carry short teasers. |
+Each day has a topic: Life, Health, Sport, History, Science or Culture. A story is shown in **full** when its licence allows it. Otherwise Curio shows the publisher's **own summary**, clearly labelled, with a button to read the rest on their site.
 
-Images are always removed. News photos in these feeds are usually licensed from agencies such as Getty and AP, so they aren't covered by the publishers' own licences.
+| Topic | Full text | Summary and link |
+| --- | --- | --- |
+| Life | none | NPR Life Kit, Guardian Life and style |
+| Health | The Conversation | NPR Health, Guardian Health and wellbeing |
+| Sport | Library of Congress (sports history), Global Voices (sport) | NPR Sports, Guardian Sport |
+| History | Library of Congress "Headlines & Heroes" | none |
+| Science | The Conversation | BBC Future |
+| Culture | Library of Congress "Inside Adams" (food, fashion, business history), The Conversation (arts) | none |
+
+Licences for full text:
+- **Library of Congress** blog posts are U.S. government works, so they are public domain.
+- **Global Voices** articles are published under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+- **The Conversation** articles are published under [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/). Curio includes their required page-view counter.
+
+Every full article is republished unedited and credited, with a link to the original and to its licence. BBC, NPR and The Guardian only allow a headline, summary and link.
+
+Not used:
+- **NASA**: hard-to-read press releases.
+- **VOA Learning English, NIH News in Health, CDC features**: they stopped publishing in 2025.
+- **Smithsonian, News in Levels, Newslish**: their terms forbid republishing.
+
+Images are always removed. News photos are usually licensed from agencies such as Getty and AP, so they aren't covered by the publishers' own licences.
 
 ## How a daily issue is picked
 
 `npm run fetch` (in [scripts/fetch-daily.ts](scripts/fetch-daily.ts)) does the following:
 
 1. Fetches the feeds listed in [scripts/lib/sources.ts](scripts/lib/sources.ts).
-2. Strips page furniture, images and unsafe markup from each article.
-3. Keeps only articles that:
-   - take roughly 5–10 minutes to read,
-   - are written in reasonably plain English (a [Flesch Reading Ease](https://en.wikipedia.org/wiki/Flesch%E2%80%93Kincaid_readability_tests) score of at least 30),
-   - were published in the last 10 days,
-   - haven't been featured before,
-   - aren't live blogs, podcasts or political news.
-4. Rotates the topic each day: Science → Health → Environment → Culture. Within today's topic it picks the easiest article to read, and if nothing fits it falls back to the next topic. The pick is deterministic, so running it twice on the same day gives the same article.
+2. Strips page furniture, images, embedded posts and unsafe markup from each article, and podcast promos from summaries.
+3. Keeps only stories that:
+   - are fresh enough: a week or two for news-like feeds; Library of Congress history posts never go stale,
+   - haven't been featured or skipped before,
+   - aren't live blogs or political news,
+   - for full text, are 400–2,100 words and have a [Flesch Reading Ease](https://en.wikipedia.org/wiki/Flesch%E2%80%93Kincaid_readability_tests) score of at least 30.
+4. Within today's topic it takes, in order:
+   1. an easy full-text article (score 50 or more),
+   2. otherwise the newest summary,
+   3. otherwise the easiest harder full-text article.
+
+   If the topic has nothing, it moves on to the next topic.
 5. Writes the result to `data/issues/YYYY-MM-DD.json`. If nothing qualifies, it writes nothing and the site keeps showing the latest issue.
 
-Don't fancy today's pick? `npm run fetch:another` replaces it with the next-best article. The skipped article goes into `data/skipped.json` so it won't be picked again.
+Don't fancy today's pick? `npm run fetch:another` replaces it with the next-best story. The skipped one goes into `data/skipped.json` so it won't be picked again.
 
 The site reads every file in `data/issues/`. The newest issue goes on the home page and every issue gets a permanent page at `/a/YYYY-MM-DD/`. Saved and read articles live in your browser's localStorage.
 

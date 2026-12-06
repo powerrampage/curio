@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Life and style</title>
+    <item>
+      <title>Eagles &amp; baboons &#8211; a placeholder headline</title>
+      <link>https://www.example.org/lifeandstyle/2026/dec/04/placeholder</link>
+      <dc:creator><![CDATA[Jane Writer]]></dc:creator>
+      <description>&lt;p&gt;A placeholder summary written by the publisher.&lt;/p&gt; &lt;a href="https://www.example.org/lifeandstyle/2026/dec/04/placeholder"&gt;Continue reading...&lt;/a&gt;</description>
+      <pubDate>Fri, 04 Dec 2026 13:28:02 EST</pubDate>
+    </item>
+  </channel>
+</rss>

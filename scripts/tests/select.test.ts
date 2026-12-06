@@ -1,29 +1,42 @@
 import { describe, expect, it } from 'vitest';
-import type { Topic } from '../../src/lib/types.ts';
+import { topics, type Topic } from '../../src/lib/types.ts';
 import type { Candidate } from '../lib/candidates.ts';
 import { pickArticle, topicRotationFor } from '../lib/select.ts';
-import type { Publisher } from '../lib/sources.ts';
+import type { Source } from '../lib/sources.ts';
 
 const issueDate = '2026-12-06';
+const todaysTopic = topicRotationFor(issueDate)[0];
+const nextTopic = topicRotationFor(issueDate)[1];
 
-const publisher: Publisher = {
-  name: 'Test Publisher',
-  license: { name: 'CC BY-ND 4.0', url: 'https://creativecommons.org/licenses/by-nd/4.0/' },
-};
+function source(topic: Topic, format: Source['format'], maxAgeDays = 14): Source {
+  if (format === 'summary') return { format, topic, maxAgeDays, publisher: 'Summary Publisher', url: 'https://example.org/feed' };
+  return {
+    format,
+    topic,
+    maxAgeDays,
+    publisher: 'Full Text Publisher',
+    url: 'https://example.org/feed',
+    license: { name: 'CC BY 3.0', url: 'https://creativecommons.org/licenses/by/3.0/' },
+  };
+}
 
-function candidate(overrides: Partial<Candidate> & { topic: Topic }): Candidate {
+function fullText(overrides: Partial<Candidate> = {}, topic: Topic = todaysTopic): Candidate {
   return {
     title: 'An interesting article',
     url: `https://example.org/${Math.random()}`,
     authors: [],
     published: '2026-12-05T10:00:00.000Z',
-    summary: '',
-    html: '',
+    summary: 'A summary.',
+    html: '<p>Text</p>',
     wordCount: 1200,
-    readingEase: 55,
-    publisher,
+    readingEase: 60,
+    source: source(topic, 'full-text'),
     ...overrides,
   };
+}
+
+function summary(overrides: Partial<Candidate> = {}, topic: Topic = todaysTopic): Candidate {
+  return fullText({ html: '', wordCount: 0, readingEase: 0, source: source(topic, 'summary', 7), ...overrides }, topic);
 }
 
 describe('topicRotationFor', () => {
@@ -32,44 +45,62 @@ describe('topicRotationFor', () => {
     const tomorrow = topicRotationFor('2026-12-07');
 
     expect(today[0]).not.toBe(tomorrow[0]);
-    expect([...today].sort()).toEqual([...tomorrow].sort());
-    expect(new Set(today).size).toBe(4);
+    expect([...today].sort()).toEqual([...topics].sort());
   });
 });
 
 describe('pickArticle', () => {
-  const todaysTopic = topicRotationFor(issueDate)[0];
-  const nextTopic = topicRotationFor(issueDate)[1];
+  it('prefers an easy full-text article over a summary', () => {
+    const easy = fullText({ readingEase: 62 });
+    const link = summary({ published: '2026-12-06T09:00:00.000Z' });
 
-  it('prefers the easiest article on today’s topic', () => {
-    const harder = candidate({ topic: todaysTopic, readingEase: 40 });
-    const easier = candidate({ topic: todaysTopic, readingEase: 62 });
-    const otherTopic = candidate({ topic: nextTopic, readingEase: 80 });
-
-    expect(pickArticle([harder, otherTopic, easier], issueDate, new Set())).toBe(easier);
+    expect(pickArticle([link, easy], issueDate, new Set())).toBe(easy);
   });
 
-  it('breaks readability ties with the newest article', () => {
-    const older = candidate({ topic: todaysTopic, published: '2026-12-03T10:00:00.000Z' });
-    const newer = candidate({ topic: todaysTopic, published: '2026-12-05T10:00:00.000Z' });
+  it('prefers a fresh summary over a harder full-text article', () => {
+    const hard = fullText({ readingEase: 40 });
+    const link = summary();
 
+    expect(pickArticle([hard, link], issueDate, new Set())).toBe(link);
+  });
+
+  it('uses a harder full-text article when there is nothing else', () => {
+    const hard = fullText({ readingEase: 40 });
+
+    expect(pickArticle([hard], issueDate, new Set())).toBe(hard);
+  });
+
+  it('picks the easiest full-text article, then the newest', () => {
+    const easier = fullText({ readingEase: 70 });
+    const older = fullText({ readingEase: 55, published: '2026-12-01T10:00:00.000Z' });
+    const newer = fullText({ readingEase: 55, published: '2026-12-05T10:00:00.000Z' });
+
+    expect(pickArticle([older, newer, easier], issueDate, new Set())).toBe(easier);
     expect(pickArticle([older, newer], issueDate, new Set())).toBe(newer);
   });
 
   it('falls back to the next topic in the rotation', () => {
-    const fallback = candidate({ topic: nextTopic });
+    const fallback = summary({}, nextTopic);
 
     expect(pickArticle([fallback], issueDate, new Set())).toBe(fallback);
   });
 
-  it('skips articles that are too short, too long, too hard, too old, unsuitable or already published', () => {
+  it('keeps evergreen sources eligible for longer', () => {
+    const oldButEvergreen = fullText({ published: '2025-06-01T10:00:00.000Z', source: source(todaysTopic, 'full-text', 3650) });
+
+    expect(pickArticle([oldButEvergreen], issueDate, new Set())).toBe(oldButEvergreen);
+  });
+
+  it('skips unsuitable candidates', () => {
     const rejected = [
-      candidate({ topic: todaysTopic, wordCount: 400 }),
-      candidate({ topic: todaysTopic, wordCount: 5000 }),
-      candidate({ topic: todaysTopic, readingEase: 15 }),
-      candidate({ topic: todaysTopic, published: '2026-11-01T10:00:00.000Z' }),
-      candidate({ topic: todaysTopic, title: 'Live: election results' }),
-      candidate({ topic: todaysTopic, url: 'https://example.org/already-read' }),
+      fullText({ wordCount: 200 }),
+      fullText({ wordCount: 5000 }),
+      fullText({ readingEase: 15 }),
+      fullText({ published: '2026-11-01T10:00:00.000Z' }),
+      fullText({ title: 'Live: election results' }),
+      summary({ url: 'https://www.example.org/football/live/2026/dec/06/match' }),
+      summary({ summary: '' }),
+      summary({ url: 'https://example.org/already-read' }),
     ];
 
     expect(pickArticle(rejected, issueDate, new Set(['https://example.org/already-read']))).toBeUndefined();

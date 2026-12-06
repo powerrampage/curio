@@ -1,4 +1,4 @@
-export const topics = ['Science', 'Health', 'Environment', 'Culture'] as const;
+export const topics = ['Life', 'Health', 'Sport', 'History', 'Science', 'Culture'] as const;
 
 export type Topic = (typeof topics)[number];
 
@@ -7,7 +7,7 @@ export interface License {
   url: string;
 }
 
-export interface Issue {
+interface IssueBase {
   date: string;
   title: string;
   url: string;
@@ -16,9 +16,19 @@ export interface Issue {
   published: string;
   topic: Topic;
   summary: string;
+}
+
+export interface FullTextIssue extends IssueBase {
+  format: 'full-text';
   wordCount: number;
   readingMinutes: number;
   html: string;
   license: License;
   counterPixelUrl?: string;
 }
+
+export interface SummaryIssue extends IssueBase {
+  format: 'summary';
+}
+
+export type Issue = FullTextIssue | SummaryIssue;

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Sport · Global Voices</title>
+    <item>
+      <title>A placeholder sport story</title>
+      <link>https://globalvoices.org/2026/07/18/placeholder-sport-story/</link>
+      <dc:creator><![CDATA[Ada Example]]></dc:creator>
+      <pubDate>Sat, 18 Jul 2026 10:00:00 +0000</pubDate>
+      <description><![CDATA[Placeholder description.]]></description>
+      <content:encoded><![CDATA[<p><big class='tagline'><em>A tagline</em></big></p><p class='originally-published'><small>Originally published on <a href='https://globalvoices.org/x/'>Global Voices</a></small></p><div class="wp-caption alignnone"><img src="https://globalvoices.org/photo.jpg" /><p class="wp-caption-text">Photo caption, CC BY-SA</p></div>
+<p>The story begins.</p>
+<blockquote class="twitter-tweet"><p>An embedded post.</p></blockquote>
+<p>The story ends.</p>
+<div class='gv-rss-footer'><strong><span class='credit-label'>Written by</span> Ada Example</strong></div>]]></content:encoded>
+    </item>
+  </channel>
+</rss>

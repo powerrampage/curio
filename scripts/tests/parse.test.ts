@@ -16,7 +16,17 @@ describe('parseFeed', () => {
     expect(entry.html).toContain('<p>First paragraph with a <a href="https://example.org/study">study link</a>.</p>');
   });
 
-  it('rejects documents that are not Atom feeds', () => {
-    expect(() => parseFeed('<rss><channel></channel></rss>')).toThrow('Not an Atom feed');
+  it('reads RSS items from summary feeds', () => {
+    const [entry] = parseFeed(fixture('summaries.rss'));
+
+    expect(entry.title).toBe('Eagles & baboons – a placeholder headline');
+    expect(entry.url).toBe('https://www.example.org/lifeandstyle/2026/dec/04/placeholder');
+    expect(entry.authors).toEqual(['Jane Writer']);
+    expect(entry.published).toBe('2026-12-04T18:28:02.000Z');
+    expect(entry.summary).toContain('A placeholder summary written by the publisher.');
+  });
+
+  it('rejects documents that are not feeds', () => {
+    expect(() => parseFeed('<html><body>Not a feed</body></html>')).toThrow('Unrecognised feed format');
   });
 });
