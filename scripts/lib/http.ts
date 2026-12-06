@@ -1,24 +1,37 @@
+import { setTimeout as delay } from 'node:timers/promises';
+
 const userAgent = 'CurioReader/1.0 (personal, non-commercial daily reader)';
+const feedTypes = 'application/atom+xml, application/rss+xml, application/xml, text/xml';
 const timeoutMs = 30_000;
 const attempts = 3;
+const retryDelayMs = 1_000;
 
-export async function fetchText(url: string): Promise<string> {
+export function fetchText(url: string): Promise<string> {
+  return withRetries(async () => (await request(url, feedTypes)).text());
+}
+
+export function fetchJson<T>(url: string): Promise<T> {
+  return withRetries(async () => (await request(url, 'application/json')).json() as Promise<T>);
+}
+
+async function withRetries<T>(attempt: () => Promise<T>): Promise<T> {
   let lastError: unknown;
-  for (let attempt = 1; attempt <= attempts; attempt++) {
+  for (let attemptNumber = 1; attemptNumber <= attempts; attemptNumber++) {
     try {
-      return await fetchOnce(url);
+      return await attempt();
     } catch (error) {
       lastError = error;
+      if (attemptNumber < attempts) await delay(retryDelayMs * attemptNumber);
     }
   }
   throw lastError;
 }
 
-async function fetchOnce(url: string): Promise<string> {
+async function request(url: string, accept: string): Promise<Response> {
   const response = await fetch(url, {
-    headers: { 'User-Agent': userAgent, Accept: 'application/atom+xml, application/rss+xml, application/xml, text/xml' },
+    headers: { 'User-Agent': userAgent, Accept: accept },
     signal: AbortSignal.timeout(timeoutMs),
   });
   if (!response.ok) throw new Error(`${response.status} ${response.statusText} for ${url}`);
-  return response.text();
+  return response;
 }

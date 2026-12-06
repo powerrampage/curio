@@ -1,9 +1,11 @@
-import type { Issue } from '../../src/lib/types.ts';
+import type { AdaptedIssue, Issue, Topic } from '../../src/lib/types.ts';
+import type { AdaptedArticle } from './adapt.ts';
 import { toCandidate, withoutDuplicateUrls, type Candidate } from './candidates.ts';
 import { fetchText } from './http.ts';
 import { parseFeed } from './parse.ts';
-import { pickArticle } from './select.ts';
+import { pickArticle, topicRotationFor } from './select.ts';
 import type { Source } from './sources.ts';
+import { findWikipediaArticle, wikipediaLicense, type WikipediaArticle } from './wikipedia.ts';
 
 const wordsPerMinute = 200;
 
@@ -13,7 +15,40 @@ export interface IssueRequest {
   sources: Source[];
 }
 
+export interface AdaptedIssueRequest {
+  date: string;
+  alreadyPublished: Set<string>;
+  adapt: (article: WikipediaArticle) => Promise<AdaptedArticle>;
+}
+
 export class NoSourcesReachable extends Error {}
+
+export async function buildAdaptedIssue(request: AdaptedIssueRequest): Promise<AdaptedIssue | undefined> {
+  for (const topic of topicRotationFor(request.date)) {
+    const article = await findWikipediaArticle(topic, request.alreadyPublished);
+    if (article) return toAdaptedIssue(article, await request.adapt(article), topic, request.date);
+  }
+  return undefined;
+}
+
+export function toAdaptedIssue(article: WikipediaArticle, adapted: AdaptedArticle, topic: Topic, date: string): AdaptedIssue {
+  return {
+    date,
+    format: 'adapted',
+    title: adapted.headline,
+    sourceTitle: article.title,
+    url: article.url,
+    publisher: 'Wikipedia',
+    authors: [],
+    published: article.revised,
+    topic,
+    summary: adapted.dek,
+    wordCount: adapted.wordCount,
+    readingMinutes: readingMinutes(adapted.wordCount),
+    html: adapted.html,
+    license: wikipediaLicense,
+  };
+}
 
 export async function buildIssue(request: IssueRequest): Promise<Issue | undefined> {
   const candidates = await fetchCandidates(request.sources);
@@ -58,13 +93,17 @@ function toIssue(article: Candidate, date: string): Issue {
     ...common,
     format: 'full-text',
     wordCount: article.wordCount,
-    readingMinutes: Math.max(1, Math.round(article.wordCount / wordsPerMinute)),
+    readingMinutes: readingMinutes(article.wordCount),
     html: article.html,
     license: source.license,
     counterPixelUrl: source.counterPixelUrl?.(article.url),
   };
 }
 
-function errorMessage(error: unknown): string {
+function readingMinutes(wordCount: number): number {
+  return Math.max(1, Math.round(wordCount / wordsPerMinute));
+}
+
+export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }

@@ -6,9 +6,24 @@ It's a static [Astro](https://astro.build) site. A GitHub Action adds a new issu
 
 ## Where the articles come from
 
-Curio never writes, rewrites or summarises anything itself. Titles, authors, dates, summaries and links are copied unchanged from the publishers' own feeds.
+Each day has a topic: Life, Health, Sport, History, Science or Culture.
 
-Each day has a topic: Life, Health, Sport, History, Science or Culture. A story is shown in **full** when its licence allows it. Otherwise Curio shows the publisher's **own summary**, clearly labelled, with a button to read the rest on their site.
+### AI edition (the usual daily story)
+
+Claude Haiku rewrites one Wikipedia article on today's topic into an easy 5–8 minute read.
+
+- **Which article:** Curio searches Wikipedia's Featured and Good articles on the topic and starts with the most-linked ones. Those are general subjects such as Salt, Malaria, the FIFA World Cup or the Solar System. Each article is used only once.
+- **Facts:** the model may use only facts stated in that article. It is told never to add facts, numbers, names or quotes.
+- **Labels:** the page says "Written with AI from "<article>" on Wikipedia" and links to the original, which lists the sources.
+- **Licence:** Wikipedia text is [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), which allows adapting it. The adaptation is credited and shared under the same licence.
+- **Checks:** a story that comes back shorter than 800 words or longer than 2,000 words is rejected, as is one where the model stops early.
+- **Cost:** about $0.005 a day with `claude-haiku-5-5`.
+
+Only Wikipedia is adapted. Library of Congress and Global Voices posts are often shorter than the story they'd become, so adapting them would mean padding. The Conversation's licence forbids changes. BBC, NPR and The Guardian don't allow reuse.
+
+### Feeds (the fallback)
+
+If the AI edition can't be made (no API key, Wikipedia or the API is down, or the story fails its checks), Curio falls back to publishers' feeds and never writes anything there. A story is shown in **full** when its licence allows it. Otherwise Curio shows the publisher's **own summary**, clearly labelled, with a button to read the rest on their site.
 
 | Topic | Full text | Summary and link |
 | --- | --- | --- |
@@ -35,7 +50,7 @@ Images are always removed. News photos are usually licensed from agencies such a
 
 ## How a daily issue is picked
 
-`npm run fetch` (in [scripts/fetch-daily.ts](scripts/fetch-daily.ts)) does the following:
+`npm run fetch` (in [scripts/fetch-daily.ts](scripts/fetch-daily.ts)) first tries the AI edition: it takes the most-linked unused Wikipedia article for today's topic ([scripts/lib/wikipedia.ts](scripts/lib/wikipedia.ts)) and has Claude rewrite it ([scripts/lib/adapt.ts](scripts/lib/adapt.ts)). If that fails, it uses the feeds:
 
 1. Fetches the feeds listed in [scripts/lib/sources.ts](scripts/lib/sources.ts).
 2. Strips page furniture, images, embedded posts and unsafe markup from each article, and podcast promos from summaries.
@@ -66,9 +81,9 @@ npm run dev
 Other commands:
 
 ```bash
-npm test           # unit tests for parsing, cleaning and selection
+npm test           # unit tests for parsing, cleaning, selection and adaptation
 npm run check      # type check
-npm run fetch      # fetch today's issue into data/issues/
+npm run fetch      # fetch today's issue into data/issues/ (set ANTHROPIC_API_KEY for the AI edition)
 npm run fetch:another  # swap today's issue for a different article
 npm run build      # static site in dist/
 ```
@@ -77,14 +92,15 @@ npm run build      # static site in dist/
 
 1. Push this folder to a GitHub repository.
 2. In [Vercel](https://vercel.com/new), import the repository. Vercel detects Astro automatically, and the Hobby plan is enough.
-3. The **Daily issue** workflow in [.github/workflows/daily.yml](.github/workflows/daily.yml) runs at 01:00 UTC. It commits the new issue and Vercel redeploys. To get an issue straight away, start it from the repository's **Actions** tab with **Run workflow**.
+3. Add an Anthropic API key as a repository secret named `ANTHROPIC_API_KEY` (**Settings → Secrets and variables → Actions**). Without it, the workflow uses the feeds only.
+4. The **Daily issue** workflow in [.github/workflows/daily.yml](.github/workflows/daily.yml) runs at 01:00 UTC. It commits the new issue and Vercel redeploys. To get an issue straight away, start it from the repository's **Actions** tab with **Run workflow**.
 
 The workflow commits under the GitHub account that owns the workflow. This matters because Vercel's Hobby plan only deploys commits from the account owner on private repositories. Because the workflow commits every day, GitHub won't disable the schedule for inactivity.
 
 ## Project layout
 
 ```
-scripts/            daily fetcher (feeds → cleaned article → JSON issue)
+scripts/            daily fetcher (Wikipedia → AI edition, or feeds → cleaned article; then a JSON issue)
 scripts/tests/      Vitest tests with small fixture feeds
 data/issues/        the archive, one JSON file per day
 src/pages/          home, /a/[date], /library

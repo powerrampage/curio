@@ -7,7 +7,7 @@ const minReadingEase = 30;
 const comfortableReadingEase = 50;
 const dayMs = 24 * 60 * 60 * 1000;
 
-const unsuitableTitle = /\blive\b|week in review|newsletter|podcast|quiz|election|trump|biden|congress|senate|parliament|tariff/i;
+export const unsuitableTitle = /\blive\b|week in review|newsletter|podcast|quiz|election|trump|biden|congress|senate|parliament|tariff/i;
 const unsuitableUrl = /\/live\//;
 
 export function pickArticle(candidates: Candidate[], issueDate: string, alreadyPublished: Set<string>): Candidate | undefined {

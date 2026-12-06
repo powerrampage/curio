@@ -9,7 +9,7 @@ interface Props {
 
 const { issue } = Astro.props;
 const byline = issue.authors.length > 0 ? `By ${formatAuthors(issue.authors)}` : undefined;
-const isFullText = issue.format === 'full-text';
+const isReadable = issue.format !== 'summary';
 ---
 
 <div class="reading-progress" aria-hidden="true"></div>
@@ -23,18 +23,30 @@ const isFullText = issue.format === 'full-text';
   <header class="article-header">
     <p class="kicker">
       <span class="topic">{issue.topic}</span>
+      {issue.format !== 'adapted' && (
+        <>
+          <span aria-hidden="true">·</span>
+          <time datetime={issue.published}>{formatLongDate(issue.published)}</time>
+        </>
+      )}
       <span aria-hidden="true">·</span>
-      <time datetime={issue.published}>{formatLongDate(issue.published)}</time>
-      <span aria-hidden="true">·</span>
-      <span>{isFullText ? `${issue.readingMinutes} min read` : `Read on ${issue.publisher}`}</span>
+      <span>{isReadable ? `${issue.readingMinutes} min read` : `Read on ${issue.publisher}`}</span>
     </p>
     <h1>{issue.title}</h1>
-    {isFullText && issue.summary && <p class="dek">{issue.summary}</p>}
+    {isReadable && issue.summary && <p class="dek">{issue.summary}</p>}
     <div class="byline">
       <p class="credits">
-        {byline && <span>{byline}</span>}
-        <a href={issue.url} target="_blank" rel="noopener">{issue.publisher}</a>
-        {isFullText && <a href={issue.license.url} target="_blank" rel="noopener license">{issue.license.name}</a>}
+        {issue.format === 'adapted' ? (
+          <span>
+            Written with AI from <a href={issue.url} target="_blank" rel="noopener">“{issue.sourceTitle}” on {issue.publisher}</a>
+          </span>
+        ) : (
+          <>
+            {byline && <span>{byline}</span>}
+            <a href={issue.url} target="_blank" rel="noopener">{issue.publisher}</a>
+          </>
+        )}
+        {isReadable && <a href={issue.license.url} target="_blank" rel="noopener license">{issue.license.name}</a>}
       </p>
       <button type="button" class="save-toggle" aria-pressed="false">
         <span data-off>Save</span><span data-on>Saved</span>
@@ -42,11 +54,11 @@ const isFullText = issue.format === 'full-text';
     </div>
   </header>
 
-  {issue.format === 'full-text' ? (
+  {isReadable ? (
     <>
       <div class="prose" set:html={issue.html} />
       <div data-reading-end aria-hidden="true"></div>
-      {issue.counterPixelUrl && (
+      {issue.format === 'full-text' && issue.counterPixelUrl && (
         <img class="counter-pixel" src={issue.counterPixelUrl} alt="" width="1" height="1" referrerpolicy="no-referrer-when-downgrade" />
       )}
     </>

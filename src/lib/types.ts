@@ -18,17 +18,25 @@ interface IssueBase {
   summary: string;
 }
 
-export interface FullTextIssue extends IssueBase {
-  format: 'full-text';
+interface ReadableIssue extends IssueBase {
   wordCount: number;
   readingMinutes: number;
   html: string;
   license: License;
+}
+
+export interface FullTextIssue extends ReadableIssue {
+  format: 'full-text';
   counterPixelUrl?: string;
+}
+
+export interface AdaptedIssue extends ReadableIssue {
+  format: 'adapted';
+  sourceTitle: string;
 }
 
 export interface SummaryIssue extends IssueBase {
   format: 'summary';
 }
 
-export type Issue = FullTextIssue | SummaryIssue;
+export type Issue = FullTextIssue | AdaptedIssue | SummaryIssue;

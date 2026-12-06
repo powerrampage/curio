@@ -1,5 +1,7 @@
+import type { Issue } from '../src/lib/types.ts';
+import { adaptArticle } from './lib/adapt.ts';
 import { hasIssue, saveIssue, skipIssue, usedUrls } from './lib/archive.ts';
-import { buildIssue, NoSourcesReachable } from './lib/issue.ts';
+import { buildAdaptedIssue, buildIssue, errorMessage, NoSourcesReachable, type IssueRequest } from './lib/issue.ts';
 import { sources } from './lib/sources.ts';
 
 const today = new Date().toISOString().slice(0, 10);
@@ -11,11 +13,8 @@ async function main(): Promise<void> {
     return;
   }
 
-  const issue = await buildIssue({
-    date: today,
-    alreadyPublished: await usedUrls(),
-    sources,
-  });
+  const request = { date: today, alreadyPublished: await usedUrls(), sources };
+  const issue = (await adaptedIssue(request)) ?? (await buildIssue(request));
 
   if (!issue) {
     console.log(`No other suitable article found for ${today}; keeping the current one.`);
@@ -28,8 +27,17 @@ async function main(): Promise<void> {
   }
 
   const filePath = await saveIssue(issue);
-  const length = issue.format === 'full-text' ? `${issue.readingMinutes} min` : 'summary and link';
-  console.log(`Saved "${issue.title}" (${issue.topic}, ${issue.publisher}, ${length}) to ${filePath}`);
+  const length = issue.format === 'summary' ? 'summary and link' : `${issue.readingMinutes} min`;
+  console.log(`Saved "${issue.title}" (${issue.topic}, ${issue.publisher}, ${issue.format}, ${length}) to ${filePath}`);
+}
+
+async function adaptedIssue(request: IssueRequest): Promise<Issue | undefined> {
+  try {
+    return await buildAdaptedIssue({ ...request, adapt: (article) => adaptArticle(article) });
+  } catch (error) {
+    console.warn(`No AI edition today (${errorMessage(error)}); using the feeds instead.`);
+    return undefined;
+  }
 }
 
 main().catch((error) => {
