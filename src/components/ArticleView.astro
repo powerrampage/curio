@@ -86,7 +86,7 @@ const byline = issue.authors.length > 0 ? `By ${formatAuthors(issue.authors)}` :
 
     const render = () => {
       for (const button of buttons) {
-        button.setAttribute('aria-pressed', String(includes(button.dataset.list as ListName, entry.date)));
+        button.setAttribute('aria-pressed', String(includes(button.dataset.list as ListName, entry)));
       }
     };
 

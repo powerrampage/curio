@@ -22,9 +22,10 @@ import { issueNumber, issuePath, issues } from '../lib/issues.ts';
 
     <section class="shelf">
       <h2>All issues</h2>
+      {issues.length === 0 && <p class="shelf-empty">The first issue arrives with the next daily update.</p>}
       <ol class="issue-list">
         {issues.map((issue) => (
-          <li data-date={issue.date}>
+          <li data-date={issue.date} data-title={issue.title}>
             <span class="issue-number">No. {issueNumber(issue)}</span>
             <a href={issuePath(issue)}>{issue.title}</a>
             <span class="issue-meta">
@@ -40,15 +41,24 @@ import { issueNumber, issuePath, issues } from '../lib/issues.ts';
 </Base>
 
 <script>
-  import { entries, includes, remove, type ListName } from '../lib/reading-list.ts';
+  import { entries, includes, remove, type ListEntry, type ListName } from '../lib/reading-list.ts';
 
   const lists: ListName[] = ['saved', 'read'];
+  const archiveItems = [...document.querySelectorAll<HTMLElement>('.issue-list li')];
+  const archive: ListEntry[] = archiveItems.map((item) => ({
+    date: item.dataset.date ?? '',
+    title: item.dataset.title ?? '',
+  }));
 
-  function shelfItem(list: ListName, date: string, title: string): HTMLLIElement {
+  function isInArchive(entry: ListEntry): boolean {
+    return archive.some((issue) => issue.date === entry.date && issue.title === entry.title);
+  }
+
+  function shelfItem(list: ListName, entry: ListEntry): HTMLLIElement {
     const item = document.createElement('li');
     const link = document.createElement('a');
-    link.href = `/a/${date}/`;
-    link.textContent = title;
+    link.href = `/a/${entry.date}/`;
+    link.textContent = entry.title;
     item.append(link);
 
     if (list === 'saved') {
@@ -57,7 +67,7 @@ import { issueNumber, issuePath, issues } from '../lib/issues.ts';
       button.className = 'remove';
       button.textContent = 'Remove';
       button.addEventListener('click', () => {
-        remove('saved', date);
+        remove('saved', entry);
         render();
       });
       item.append(button);
@@ -70,18 +80,18 @@ import { issueNumber, issuePath, issues } from '../lib/issues.ts';
     const emptyMessage = document.querySelector<HTMLElement>(`[data-empty="${list}"]`);
     if (!shelf || !emptyMessage) return;
 
-    const listEntries = entries(list);
-    shelf.replaceChildren(...listEntries.map((entry) => shelfItem(list, entry.date, entry.title)));
+    const listEntries = entries(list).filter(isInArchive);
+    shelf.replaceChildren(...listEntries.map((entry) => shelfItem(list, entry)));
     emptyMessage.hidden = listEntries.length > 0;
   }
 
   function renderBadges(): void {
-    for (const item of document.querySelectorAll<HTMLElement>('.issue-list li')) {
+    archiveItems.forEach((item, index) => {
       for (const list of lists) {
         const badge = item.querySelector<HTMLElement>(`[data-badge="${list}"]`);
-        if (badge) badge.hidden = !includes(list, item.dataset.date ?? '');
+        if (badge) badge.hidden = !includes(list, archive[index]);
       }
-    }
+    });
   }
 
   function render(): void {
