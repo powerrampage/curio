@@ -9,8 +9,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "fetch": "node scripts/fetch-daily.ts",
-    "fetch:another": "node scripts/fetch-daily.ts --replace",
+    "fetch": "node --env-file-if-exists=.env scripts/fetch-daily.ts",
+    "fetch:another": "node --env-file-if-exists=.env scripts/fetch-daily.ts --replace",
     "test": "vitest run",
     "check": "astro check"
   },

@@ -11,12 +11,13 @@ export interface WikipediaArticle {
 
 export interface SearchHit {
   title: string;
+  description: string;
   url: string;
   length: number;
 }
 
 interface SearchResponse {
-  query?: { pages: { title: string; canonicalurl: string; length: number; index: number }[] };
+  query?: { pages: { title: string; description?: string; canonicalurl: string; length: number; index: number }[] };
 }
 
 interface ArticleResponse {
@@ -30,26 +31,28 @@ export const wikipediaLicense: License = {
 
 const api = 'https://en.wikipedia.org/w/api.php';
 const searchSize = 100;
+const shortlistSize = 40;
 const minSourceBytes = 40_000;
 
 const articleTopics: Record<Topic, string> = {
-  Life: 'food-and-drink|fashion',
+  Life: 'food-and-drink|fashion|transportation',
   Health: 'medicine-and-health',
   Sport: 'sports',
   History: 'history',
-  Science: 'biology|chemistry|physics|space|earth-and-environment',
+  Science: 'biology|chemistry|physics|space|earth-and-environment|technology',
   Culture: 'music|visual-arts|books|films|architecture',
 };
 
 const backMatter = /\n==+\s*(See also|Notes|References|Further reading|External links|Bibliography|Sources|Citations|Footnotes)\s*==+[\s\S]*$/;
 
-export async function findWikipediaArticle(topic: Topic, alreadyPublished: Set<string>): Promise<WikipediaArticle | undefined> {
-  const hit = pickSearchHit(await searchTopic(topic), alreadyPublished);
-  return hit && fetchArticle(hit.title);
+export async function shortlistFor(topic: Topic, alreadyPublished: Set<string>): Promise<SearchHit[]> {
+  return shortlist(await searchTopic(topic), alreadyPublished);
 }
 
-export function pickSearchHit(hits: SearchHit[], alreadyPublished: Set<string>): SearchHit | undefined {
-  return hits.find((hit) => hit.length >= minSourceBytes && !alreadyPublished.has(hit.url) && !unsuitableTitle.test(hit.title));
+export function shortlist(hits: SearchHit[], alreadyPublished: Set<string>): SearchHit[] {
+  return hits
+    .filter((hit) => hit.length >= minSourceBytes && !alreadyPublished.has(hit.url) && !unsuitableTitle.test(hit.title))
+    .slice(0, shortlistSize);
 }
 
 export function articleText(extract: string): string {
@@ -63,17 +66,17 @@ async function searchTopic(topic: Topic): Promise<SearchHit[]> {
       gsrsearch: `articletopic:${articleTopics[topic]} -articletopic:biography incategory:Featured_articles|Good_articles`,
       gsrsort: 'incoming_links_desc',
       gsrlimit: String(searchSize),
-      prop: 'info',
+      prop: 'info|description',
       inprop: 'url',
     }),
   );
   const pages = response.query?.pages ?? [];
   return pages
     .toSorted((a, b) => a.index - b.index)
-    .map((page) => ({ title: page.title, url: page.canonicalurl, length: page.length }));
+    .map((page) => ({ title: page.title, description: page.description ?? '', url: page.canonicalurl, length: page.length }));
 }
 
-async function fetchArticle(title: string): Promise<WikipediaArticle> {
+export async function fetchWikipediaArticle(title: string): Promise<WikipediaArticle> {
   const response = await fetchJson<ArticleResponse>(
     apiUrl({ prop: 'extracts|info|revisions', explaintext: '1', inprop: 'url', rvprop: 'timestamp', titles: title }),
   );

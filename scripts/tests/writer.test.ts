@@ -1,7 +1,8 @@
 import type Anthropic from '@anthropic-ai/sdk';
 import { describe, expect, it } from 'vitest';
-import { adaptArticle, toAdaptedArticle, type Adaptation } from '../lib/adapt.ts';
 import { toAdaptedIssue } from '../lib/issue.ts';
+import type { SearchHit } from '../lib/wikipedia.ts';
+import { claudeWriter, toAdaptedArticle, type Adaptation } from '../lib/writer.ts';
 
 const article = { title: 'Tea', url: 'https://en.wikipedia.org/wiki/Tea', revised: '2026-12-01T08:00:00Z', text: 'Tea is a drink.' };
 const tenWordSentence = 'Tea is one of the most loved drinks on earth. ';
@@ -18,8 +19,10 @@ function adaptation(wordsPerParagraph = 100): Adaptation {
   };
 }
 
-function fakeClient(response: object): Anthropic {
-  return { messages: { parse: async () => response } } as unknown as Anthropic;
+const hits: SearchHit[] = ['Tea', 'Salt'].map((title) => ({ title, description: '', url: `https://en.wikipedia.org/wiki/${title}`, length: 60_000 }));
+
+function fakeClient(parsed_output: object | null, stop_reason = 'end_turn'): Anthropic {
+  return { messages: { parse: async () => ({ stop_reason, parsed_output }) } } as unknown as Anthropic;
 }
 
 describe('toAdaptedArticle', () => {
@@ -39,17 +42,21 @@ describe('toAdaptedArticle', () => {
   });
 });
 
-describe('adaptArticle', () => {
-  it('returns the parsed story', async () => {
-    const client = fakeClient({ stop_reason: 'end_turn', parsed_output: adaptation() });
-
-    expect((await adaptArticle(article, client)).dek).toBe('How a plant became a habit.');
+describe('claudeWriter', () => {
+  it('returns the subject Claude picked by number', async () => {
+    expect((await claudeWriter(fakeClient({ number: 2 })).choose(hits, 'Life')).title).toBe('Salt');
   });
 
-  it('fails when the model stops early', async () => {
-    const client = fakeClient({ stop_reason: 'refusal', parsed_output: null });
+  it('falls back to the first subject when the number is out of range', async () => {
+    expect((await claudeWriter(fakeClient({ number: 9 })).choose(hits, 'Life')).title).toBe('Tea');
+  });
 
-    await expect(adaptArticle(article, client)).rejects.toThrow('stopped early (refusal)');
+  it('returns the adapted story', async () => {
+    expect((await claudeWriter(fakeClient(adaptation())).adapt(article)).dek).toBe('How a plant became a habit.');
+  });
+
+  it('fails when Claude stops early', async () => {
+    await expect(claudeWriter(fakeClient(null, 'refusal')).adapt(article)).rejects.toThrow('stopped early (refusal)');
   });
 });
 

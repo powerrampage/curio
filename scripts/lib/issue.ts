@@ -1,11 +1,11 @@
 import type { AdaptedIssue, Issue, Topic } from '../../src/lib/types.ts';
-import type { AdaptedArticle } from './adapt.ts';
 import { toCandidate, withoutDuplicateUrls, type Candidate } from './candidates.ts';
 import { fetchText } from './http.ts';
 import { parseFeed } from './parse.ts';
 import { pickArticle, topicRotationFor } from './select.ts';
 import type { Source } from './sources.ts';
-import { findWikipediaArticle, wikipediaLicense, type WikipediaArticle } from './wikipedia.ts';
+import { fetchWikipediaArticle, shortlistFor, wikipediaLicense, type WikipediaArticle } from './wikipedia.ts';
+import type { AdaptedArticle, Writer } from './writer.ts';
 
 const wordsPerMinute = 200;
 
@@ -18,15 +18,18 @@ export interface IssueRequest {
 export interface AdaptedIssueRequest {
   date: string;
   alreadyPublished: Set<string>;
-  adapt: (article: WikipediaArticle) => Promise<AdaptedArticle>;
+  writer: Writer;
 }
 
 export class NoSourcesReachable extends Error {}
 
 export async function buildAdaptedIssue(request: AdaptedIssueRequest): Promise<AdaptedIssue | undefined> {
+  const { writer } = request;
   for (const topic of topicRotationFor(request.date)) {
-    const article = await findWikipediaArticle(topic, request.alreadyPublished);
-    if (article) return toAdaptedIssue(article, await request.adapt(article), topic, request.date);
+    const hits = await shortlistFor(topic, request.alreadyPublished);
+    if (hits.length === 0) continue;
+    const article = await fetchWikipediaArticle((await writer.choose(hits, topic)).title);
+    return toAdaptedIssue(article, await writer.adapt(article), topic, request.date);
   }
   return undefined;
 }

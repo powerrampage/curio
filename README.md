@@ -10,14 +10,14 @@ Each day has a topic: Life, Health, Sport, History, Science or Culture.
 
 ### AI edition (the usual daily story)
 
-Claude Haiku rewrites one Wikipedia article on today's topic into an easy 5–8 minute read.
+Claude Haiku rewrites one Wikipedia article on today's topic into an engaging 4–7 minute read for IELTS learners. The English is clear and at about B2 level, full of useful collocations and linking phrases.
 
-- **Which article:** Curio searches Wikipedia's Featured and Good articles on the topic and starts with the most-linked ones. Those are general subjects such as Salt, Malaria, the FIFA World Cup or the Solar System. Each article is used only once.
+- **Which article:** Curio searches Wikipedia's Featured and Good articles on the topic and shortlists the 40 most-linked unused ones. Those are general subjects such as Salt, the Rosetta Stone, the FIFA World Cup or the Solar System. Claude then picks the one a reluctant reader is most likely to find interesting. Each article is used only once.
 - **Facts:** the model may use only facts stated in that article. It is told never to add facts, numbers, names or quotes.
 - **Labels:** the page says "Written with AI from "<article>" on Wikipedia" and links to the original, which lists the sources.
 - **Licence:** Wikipedia text is [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), which allows adapting it. The adaptation is credited and shared under the same licence.
-- **Checks:** a story that comes back shorter than 800 words or longer than 2,000 words is rejected, as is one where the model stops early.
-- **Cost:** about $0.005 a day with `claude-haiku-5-5`.
+- **Checks:** a story that comes back shorter than 700 words or longer than 1,800 words is rejected, as is one where the model stops early.
+- **Cost:** about a cent a day with `claude-haiku-5-5`.
 
 Only Wikipedia is adapted. Library of Congress and Global Voices posts are often shorter than the story they'd become, so adapting them would mean padding. The Conversation's licence forbids changes. BBC, NPR and The Guardian don't allow reuse.
 
@@ -50,7 +50,7 @@ Images are always removed. News photos are usually licensed from agencies such a
 
 ## How a daily issue is picked
 
-`npm run fetch` (in [scripts/fetch-daily.ts](scripts/fetch-daily.ts)) first tries the AI edition: it takes the most-linked unused Wikipedia article for today's topic ([scripts/lib/wikipedia.ts](scripts/lib/wikipedia.ts)) and has Claude rewrite it ([scripts/lib/adapt.ts](scripts/lib/adapt.ts)). If that fails, it uses the feeds:
+`npm run fetch` (in [scripts/fetch-daily.ts](scripts/fetch-daily.ts)) first tries the AI edition: it shortlists Wikipedia articles for today's topic ([scripts/lib/wikipedia.ts](scripts/lib/wikipedia.ts)), and Claude picks one and rewrites it ([scripts/lib/writer.ts](scripts/lib/writer.ts)). If that fails, it uses the feeds:
 
 1. Fetches the feeds listed in [scripts/lib/sources.ts](scripts/lib/sources.ts).
 2. Strips page furniture, images, embedded posts and unsafe markup from each article, and podcast promos from summaries.
@@ -83,7 +83,7 @@ Other commands:
 ```bash
 npm test           # unit tests for parsing, cleaning, selection and adaptation
 npm run check      # type check
-npm run fetch      # fetch today's issue into data/issues/ (set ANTHROPIC_API_KEY for the AI edition)
+npm run fetch      # fetch today's issue into data/issues/ (put ANTHROPIC_API_KEY=... in .env for the AI edition)
 npm run fetch:another  # swap today's issue for a different article
 npm run build      # static site in dist/
 ```

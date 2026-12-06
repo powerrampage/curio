@@ -1,21 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { articleText, pickSearchHit, type SearchHit } from '../lib/wikipedia.ts';
+import { articleText, shortlist, type SearchHit } from '../lib/wikipedia.ts';
 
 const hit = (title: string, length = 60_000): SearchHit => ({
   title,
+  description: '',
   url: `https://en.wikipedia.org/wiki/${title}`,
   length,
 });
 
-describe('pickSearchHit', () => {
-  it('takes the most linked article that is long enough and not yet published', () => {
-    const hits = [hit('Salt', 9_000), hit('Rice'), hit('Election'), hit('Tea')];
+describe('shortlist', () => {
+  it('keeps long, unpublished, suitable articles in search order', () => {
+    const hits = [hit('Salt', 9_000), hit('Rice'), hit('Election'), hit('Tea'), hit('Coffee')];
+    const titles = shortlist(hits, new Set(['https://en.wikipedia.org/wiki/Rice'])).map((h) => h.title);
 
-    expect(pickSearchHit(hits, new Set(['https://en.wikipedia.org/wiki/Rice']))?.title).toBe('Tea');
+    expect(titles).toEqual(['Tea', 'Coffee']);
   });
 
-  it('returns nothing when every article is used up', () => {
-    expect(pickSearchHit([hit('Tea')], new Set(['https://en.wikipedia.org/wiki/Tea']))).toBeUndefined();
+  it('offers at most forty subjects', () => {
+    const hits = Array.from({ length: 60 }, (_, index) => hit(`Subject ${index}`));
+
+    expect(shortlist(hits, new Set())).toHaveLength(40);
   });
 });
 

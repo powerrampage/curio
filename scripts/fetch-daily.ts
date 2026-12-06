@@ -1,8 +1,8 @@
 import type { Issue } from '../src/lib/types.ts';
-import { adaptArticle } from './lib/adapt.ts';
 import { hasIssue, saveIssue, skipIssue, usedUrls } from './lib/archive.ts';
 import { buildAdaptedIssue, buildIssue, errorMessage, NoSourcesReachable, type IssueRequest } from './lib/issue.ts';
 import { sources } from './lib/sources.ts';
+import { claudeWriter } from './lib/writer.ts';
 
 const today = new Date().toISOString().slice(0, 10);
 const replaceToday = process.argv.includes('--replace');
@@ -33,7 +33,7 @@ async function main(): Promise<void> {
 
 async function adaptedIssue(request: IssueRequest): Promise<Issue | undefined> {
   try {
-    return await buildAdaptedIssue({ ...request, adapt: (article) => adaptArticle(article) });
+    return await buildAdaptedIssue({ ...request, writer: claudeWriter() });
   } catch (error) {
     console.warn(`No AI edition today (${errorMessage(error)}); using the feeds instead.`);
     return undefined;
