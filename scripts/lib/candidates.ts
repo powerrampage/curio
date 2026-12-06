@@ -1,6 +1,7 @@
 import type { Topic } from '../../src/lib/types.ts';
 import { cleanArticleHtml, countWords, plainText } from './clean.ts';
 import type { FeedEntry } from './parse.ts';
+import { readingEase } from './readability.ts';
 import type { FullTextSource, Publisher } from './sources.ts';
 
 export interface Candidate {
@@ -11,6 +12,7 @@ export interface Candidate {
   summary: string;
   html: string;
   wordCount: number;
+  readingEase: number;
   topic: Topic;
   publisher: Publisher;
 }
@@ -25,7 +27,8 @@ export function toCandidate(entry: FeedEntry, source: FullTextSource): Candidate
     summary: articleSummary(entry.summary, html),
     html,
     wordCount: countWords(html),
-    topic: source.topic ?? source.publisher.topicFor?.(entry.categories) ?? 'Science',
+    readingEase: readingEase(plainText(html)),
+    topic: source.topic,
     publisher: source.publisher,
   };
 }
@@ -40,14 +43,7 @@ export function withoutDuplicateUrls<T extends { url: string }>(items: T[]): T[]
 }
 
 function articleSummary(feedSummary: string, articleHtml: string): string {
-  const summary = plainText(feedSummary).replace(/\s*\[…\]$/, '…');
-  return withoutTrailingFragment(summary || firstParagraph(articleHtml));
-}
-
-function withoutTrailingFragment(text: string): string {
-  if (!text.endsWith('…')) return text;
-  const lastSentenceEnd = Math.max(text.lastIndexOf('. '), text.lastIndexOf('? '), text.lastIndexOf('! '));
-  return lastSentenceEnd > 0 ? text.slice(0, lastSentenceEnd + 1) : text;
+  return plainText(feedSummary) || firstParagraph(articleHtml);
 }
 
 function firstParagraph(html: string): string {

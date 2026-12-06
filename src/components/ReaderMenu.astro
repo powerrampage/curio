@@ -1,0 +1,80 @@
+---
+const sizes = [
+  { value: 's', label: 'Small text' },
+  { value: 'm', label: 'Medium text' },
+  { value: 'l', label: 'Large text' },
+  { value: 'xl', label: 'Extra large text' },
+];
+
+const fonts = [
+  { value: 'serif', label: 'Serif' },
+  { value: 'sans', label: 'Sans' },
+];
+
+const themes = [
+  { value: 'auto', label: 'Auto' },
+  { value: 'paper', label: 'Paper' },
+  { value: 'sepia', label: 'Sepia' },
+  { value: 'night', label: 'Night' },
+];
+---
+
+<button type="button" class="reader-toggle" popovertarget="reader-menu" aria-label="Reading settings">Aa</button>
+
+<div id="reader-menu" class="reader-menu" popover>
+  <div class="reader-group" role="group" aria-label="Text size">
+    <p class="reader-label">Text size</p>
+    <div class="reader-options">
+      {sizes.map((size) => (
+        <button type="button" class={`reader-option size-${size.value}`} data-setting="size" data-value={size.value} aria-label={size.label}>
+          A
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="reader-group" role="group" aria-label="Font">
+    <p class="reader-label">Font</p>
+    <div class="reader-options">
+      {fonts.map((font) => (
+        <button type="button" class={`reader-option font-${font.value}`} data-setting="font" data-value={font.value}>
+          {font.label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="reader-group" role="group" aria-label="Background">
+    <p class="reader-label">Background</p>
+    <div class="reader-options">
+      {themes.map((theme) => (
+        <button type="button" class={`reader-option theme-${theme.value}`} data-setting="theme" data-value={theme.value}>
+          {theme.label}
+        </button>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  import { changeReaderSetting, currentReaderSetting, isReaderSetting } from '../lib/reader-settings.ts';
+
+  const options = document.querySelectorAll<HTMLButtonElement>('.reader-option');
+
+  function render(): void {
+    for (const option of options) {
+      const { setting, value } = option.dataset;
+      if (isReaderSetting(setting)) option.setAttribute('aria-pressed', String(currentReaderSetting(setting) === value));
+    }
+  }
+
+  for (const option of options) {
+    option.addEventListener('click', () => {
+      const { setting, value } = option.dataset;
+      if (isReaderSetting(setting) && value) changeReaderSetting(setting, value);
+      render();
+    });
+  }
+
+  render();
+</script>

@@ -5,14 +5,13 @@ export interface FeedEntry {
   url: string;
   authors: string[];
   published: string;
-  categories: string[];
   summary: string;
   html: string;
 }
 
 type XmlRecord = Record<string, unknown>;
 
-const repeatedElements = new Set(['item', 'entry', 'category', 'author', 'link', 'dc:creator']);
+const repeatedElements = new Set(['item', 'entry', 'author', 'link', 'dc:creator']);
 
 const parser = new XMLParser({
   ignoreAttributes: false,
@@ -24,14 +23,10 @@ const parser = new XMLParser({
 });
 
 export function parseFeed(xml: string): FeedEntry[] {
-  const document = parser.parse(repairNamespaceDeclarations(xml));
+  const document = parser.parse(xml);
   if (document.feed) return asRecords(document.feed.entry).map(fromAtomEntry);
   if (document.rss) return asRecords(document.rss.channel?.item).map(fromRssItem);
   throw new Error('Unrecognised feed format');
-}
-
-function repairNamespaceDeclarations(xml: string): string {
-  return xml.replace(/(xmlns:[\w-]+="[^"]*")(?=[^\s/>])/g, '$1 ');
 }
 
 function fromAtomEntry(entry: XmlRecord): FeedEntry {
@@ -40,7 +35,6 @@ function fromAtomEntry(entry: XmlRecord): FeedEntry {
     url: atomLink(entry.link),
     authors: asRecords(entry.author).map((author) => text(author.name)).filter(Boolean),
     published: toIsoDate(text(entry.published) || text(entry.updated)),
-    categories: asRecords(entry.category).map((category) => String(category.term ?? '')).filter(Boolean),
     summary: text(entry.summary),
     html: text(entry.content),
   };
@@ -52,7 +46,6 @@ function fromRssItem(item: XmlRecord): FeedEntry {
     url: asList(item.link).map(text).find(Boolean) ?? '',
     authors: asList(item['dc:creator']).map(text).filter(Boolean),
     published: toIsoDate(text(item.pubDate)),
-    categories: asList(item.category).map(text).filter(Boolean),
     summary: text(item.description),
     html: text(item['content:encoded']),
   };

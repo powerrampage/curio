@@ -1,4 +1,4 @@
-export const topics = ['Science', 'Health', 'Space', 'Environment', 'Culture'] as const;
+export const topics = ['Science', 'Health', 'Environment', 'Culture'] as const;
 
 export type Topic = (typeof topics)[number];
 

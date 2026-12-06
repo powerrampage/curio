@@ -19,11 +19,6 @@ const nonReadingSelectors = [
   'form',
   'table',
   'h1',
-  '[class*="wp-block-nasa-blocks-"]',
-  '[class*="wp-block-smd-"]',
-  '[class*="wp-block-image"]',
-  '[class*="wp-block-embed"]',
-  '[class*="hds-"]',
 ];
 
 const readingTags = ['p', 'h2', 'h3', 'h4', 'blockquote', 'ul', 'ol', 'li', 'a', 'em', 'strong', 'b', 'i', 'sup', 'sub', 'br'];
@@ -39,7 +34,7 @@ const escapedCharacters: Record<string, string> = {
   '&amp;': '&',
 };
 
-const nonBreakingSpace = / /g;
+const nonBreakingSpace = /\u00a0/g;
 
 export function cleanArticleHtml(html: string, articleUrl: string): string {
   return sanitizeHtml(withoutNonReadingElements(html), {

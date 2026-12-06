@@ -1,7 +1,10 @@
 ---
-import '@fontsource-variable/newsreader/opsz.css';
-import '@fontsource-variable/newsreader/opsz-italic.css';
+import '@fontsource-variable/literata/opsz.css';
+import '@fontsource-variable/literata/opsz-italic.css';
+import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
 import '../styles/global.css';
+import ReaderMenu from '../components/ReaderMenu.astro';
+import { readerDefaults, readerStorageKey } from '../lib/reader-settings.ts';
 
 interface Props {
   title?: string;
@@ -14,20 +17,25 @@ const currentPath = Astro.url.pathname;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-size={readerDefaults.size} data-font={readerDefaults.font} data-theme={readerDefaults.theme}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{pageTitle}</title>
+    <script is:inline define:vars={{ readerStorageKey }}>
+      try {
+        Object.assign(document.documentElement.dataset, JSON.parse(localStorage.getItem(readerStorageKey) || '{}'));
+      } catch {}
+    </script>
   </head>
   <body>
     <header class="masthead">
       <a class="wordmark" href="/">Curio</a>
       <nav>
         <a href="/library/" aria-current={currentPath.startsWith('/library') ? 'page' : undefined}>Library</a>
+        <ReaderMenu />
       </nav>
     </header>
     <main>
@@ -35,8 +43,8 @@ const currentPath = Astro.url.pathname;
     </main>
     <footer class="colophon">
       <p>
-        Curio picks one article a day from publishers who allow it to be shared: The Conversation (CC BY-ND) and NASA (public
-        domain). Every article belongs to its authors and links back to the original.
+        Curio picks one article a day from The Conversation, whose authors write for general readers and share their work under
+        CC BY-ND. Every article belongs to its authors and links back to the original.
       </p>
     </footer>
   </body>

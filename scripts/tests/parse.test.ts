@@ -16,15 +16,14 @@ describe('parseFeed', () => {
     expect(entry.html).toContain('<p>First paragraph with a <a href="https://example.org/study">study link</a>.</p>');
   });
 
-  it('reads RSS items despite NASA’s malformed namespace declaration', () => {
-    const [entry] = parseFeed(fixture('nasa.xml'));
+  it('reads RSS items from summary feeds', () => {
+    const [entry] = parseFeed(fixture('summaries.rss'));
 
-    expect(entry.title).toBe('Pixels & Parcels – Managing Water');
-    expect(entry.url).toBe('https://science.nasa.gov/earth/pixels-and-parcels/');
+    expect(entry.title).toBe('Eagles & baboons – a placeholder headline');
+    expect(entry.url).toBe('https://www.example.org/releases/2026/12/261203.htm');
     expect(entry.authors).toEqual(['Jane Writer']);
-    expect(entry.categories).toEqual(['Earth', 'Landsat']);
-    expect(entry.published).toBe('2026-12-04T15:01:22.000Z');
-    expect(entry.html).toContain('Opening paragraph');
+    expect(entry.published).toBe('2026-12-04T18:28:02.000Z');
+    expect(entry.summary).toBe('A placeholder summary written by the publisher.');
   });
 
   it('rejects documents that are not feeds', () => {

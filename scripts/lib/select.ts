@@ -1,19 +1,21 @@
 import { topics, type SummaryLink, type Topic } from '../../src/lib/types.ts';
 import type { Candidate } from './candidates.ts';
 
+const minWords = 900;
 const maxWords = 2100;
+const minReadingEase = 30;
 const maxAgeDays = 10;
 const summaryMaxAgeDays = 7;
 const summaryCount = 3;
 const dayMs = 24 * 60 * 60 * 1000;
 
-const unsuitableTitle = /^APOD:|\blive\b|week in review|newsletter|podcast|quiz|election|trump|biden|congress|senate|parliament|tariff/i;
+const unsuitableTitle = /\blive\b|week in review|newsletter|podcast|quiz|election|trump|biden|congress|senate|parliament|tariff/i;
 
 export function pickArticle(candidates: Candidate[], issueDate: string, alreadyPublished: Set<string>): Candidate | undefined {
   const eligible = candidates.filter((candidate) => isEligible(candidate, issueDate, alreadyPublished));
   for (const topic of topicRotationFor(issueDate)) {
-    const newest = newestFirst(eligible.filter((candidate) => candidate.topic === topic))[0];
-    if (newest) return newest;
+    const easiest = easiestFirst(eligible.filter((candidate) => candidate.topic === topic))[0];
+    if (easiest) return easiest;
   }
   return undefined;
 }
@@ -40,8 +42,9 @@ function isEligible(candidate: Candidate, issueDate: string, alreadyPublished: S
   return (
     !alreadyPublished.has(candidate.url) &&
     !unsuitableTitle.test(candidate.title) &&
-    candidate.wordCount >= candidate.publisher.minWords &&
+    candidate.wordCount >= minWords &&
     candidate.wordCount <= maxWords &&
+    candidate.readingEase >= minReadingEase &&
     isRecent(candidate.published, issueDate, maxAgeDays)
   );
 }
@@ -49,6 +52,10 @@ function isEligible(candidate: Candidate, issueDate: string, alreadyPublished: S
 function isRecent(published: string, issueDate: string, days: number): boolean {
   const ageMs = Date.parse(issueDate) + dayMs - Date.parse(published);
   return ageMs >= 0 && ageMs <= days * dayMs;
+}
+
+function easiestFirst(candidates: Candidate[]): Candidate[] {
+  return newestFirst(candidates).sort((a, b) => b.readingEase - a.readingEase);
 }
 
 function newestFirst<T extends { published: string }>(items: T[]): T[] {

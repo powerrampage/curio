@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Top Science News</title>
+    <item>
+      <title>Eagles &amp; baboons &#8211; a placeholder headline</title>
+      <link>https://www.example.org/releases/2026/12/261203.htm</link>
+      <dc:creator><![CDATA[Jane Writer]]></dc:creator>
+      <description>A placeholder summary written by the publisher.</description>
+      <pubDate>Fri, 04 Dec 2026 13:28:02 EST</pubDate>
+    </item>
+  </channel>
+</rss>

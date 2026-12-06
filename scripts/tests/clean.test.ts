@@ -15,13 +15,13 @@ describe('cleanArticleHtml', () => {
     );
   });
 
-  it('strips NASA page furniture and resolves relative links', () => {
-    const [entry] = parseFeed(fixture('nasa.xml'));
-    const html = cleanArticleHtml(entry.html, entry.url);
+  it('drops embeds and asides with their text, and resolves relative links', () => {
+    const html = cleanArticleHtml(
+      '<aside><p>Related reading</p></aside><p>Read <a href="/more">more</a>.</p><iframe src="https://video"></iframe>',
+      'https://theconversation.com/article-1',
+    );
 
-    expect(html).not.toMatch(/min read|Another article title|Credit: NASA|pull quote|<img|class=/);
-    expect(html).toContain('<a href="https://science.nasa.gov/landsat/" target="_blank" rel="noopener">Landsat</a>');
-    expect(html).not.toContain('<p></p>');
+    expect(html).toBe('<p>Read <a href="https://theconversation.com/more" target="_blank" rel="noopener">more</a>.</p>');
   });
 
   it('removes unsafe markup', () => {

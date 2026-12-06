@@ -11,6 +11,8 @@ const { issue } = Astro.props;
 const byline = issue.authors.length > 0 ? `By ${formatAuthors(issue.authors)}` : undefined;
 ---
 
+<div class="reading-progress" aria-hidden="true"></div>
+
 <p class="issue-line">
   <span>No. {issueNumber(issue)}</span>
   <time datetime={issue.date}>{formatIssueDate(issue.date)}</time>
