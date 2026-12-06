@@ -85,8 +85,7 @@ npm test           # unit tests for parsing, cleaning, selection and adaptation
 npm run check      # type check
 npm run fetch      # fetch today's issue into data/issues/ (put ANTHROPIC_API_KEY=... in .env for the AI edition)
 npm run fetch:another  # swap today's issue for a different article
-npm run remind morning # send today's Telegram message (needs the Telegram settings in .env)
-npm run telegram:chat  # show your Telegram chat ID after you message the bot
+npm run remind morning # send today's reminder (morning, afternoon or evening; needs SITE_URL)
 npm run build      # static site in dist/
 ```
 
@@ -99,21 +98,23 @@ npm run build      # static site in dist/
 
 The workflow commits under the GitHub account that owns the workflow. This matters because Vercel's Hobby plan only deploys commits from the account owner on private repositories. Because the workflow commits every day, GitHub won't disable the schedule for inactivity.
 
-## Telegram reminders
+## Reading reminders (ntfy)
 
-A bot sends today's story at 08:00 Tashkent time, with **Open the story** and **✅ Read it** buttons. At 20:00 it checks whether you tapped ✅. If you didn't, it sends a gentle nudge; if you did, it marks the morning message as read. There's no server: the evening run reads your taps straight from Telegram ([scripts/remind.ts](scripts/remind.ts), [.github/workflows/reminders.yml](.github/workflows/reminders.yml)).
+Curio sends phone notifications through [ntfy.sh](https://ntfy.sh) to the topic in [src/lib/ntfy.ts](src/lib/ntfy.ts). They arrive at **08:00**, **14:30** and **20:00** Tashkent time ([.github/workflows/reminders.yml](.github/workflows/reminders.yml)). Each one shows the headline, topic and reading time. Tapping it opens the story.
+
+A reminder is skipped once today's story counts as read. It counts when either:
+- you reach the end of the article on the site, or
+- you tap **✅ Read it** on a notification.
+
+Both post today's date to a second ntfy topic, `<topic>-curio-read`, and each reminder checks it first. There's no server or database.
 
 Set it up once:
 
-1. In Telegram, message [@BotFather](https://t.me/BotFather), send `/newbot` and copy the token it gives you.
-2. Open your new bot and send it `/start`.
-3. Put `TELEGRAM_BOT_TOKEN=...` in `.env` and run `npm run telegram:chat` to get your chat ID.
-4. In the GitHub repository, open **Settings → Secrets and variables → Actions**:
-   - under **Secrets**, add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`,
-   - under **Variables**, add `SITE_URL` with your Vercel address, for example `https://curio.vercel.app`.
-5. Try it from **Actions → Reading reminders → Run workflow**.
+1. Install the ntfy app (iOS or Android) and subscribe to your topic.
+2. In the GitHub repository, open **Settings → Secrets and variables → Actions → Variables** and add `SITE_URL` with your Vercel address, for example `https://curio.vercel.app`.
+3. Try it from **Actions → Reading reminders → Run workflow**.
 
-To change the times, edit the two `cron` lines in the workflow. They are in UTC, so Tashkent time minus 5 hours.
+To change the times, edit the `cron` lines in the workflow. They are in UTC, so Tashkent time minus 5 hours. ntfy topics are public: anyone who knows the name can post to it, so pick a hard-to-guess name.
 
 ## Project layout
 

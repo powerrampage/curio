@@ -1,36 +1,26 @@
+import { ntfyTopic } from '../../src/lib/ntfy.ts';
 import type { Issue } from '../../src/lib/types.ts';
-import type { CallbackQuery, InlineButton, OutgoingMessage, Update } from './telegram.ts';
+import { readAction, type Notification } from './ntfy.ts';
 
-export type ReminderKind = 'morning' | 'evening';
+export const reminderKinds = ['morning', 'afternoon', 'evening'] as const;
 
-const readPrefix = 'read:';
+export type ReminderKind = (typeof reminderKinds)[number];
 
-export function reminderMessage(issue: Issue, siteUrl: string, kind: ReminderKind): OutgoingMessage {
+const openings: Record<ReminderKind, string> = {
+  morning: '📖 Today’s story',
+  afternoon: '☕ Got a few minutes?',
+  evening: '🌙 Last call for today’s story',
+};
+
+export function reminder(issue: Issue, siteUrl: string, kind: ReminderKind): Notification {
+  const storyUrl = new URL(`/a/${issue.date}/`, siteUrl).toString();
   const length = issue.format === 'summary' ? `Read on ${issue.publisher}` : `${issue.readingMinutes} min read`;
-  const opening = kind === 'morning' ? '📖 Today’s story' : '⏰ Still waiting for you today';
-  const text = [
-    `${opening} · ${escapeHtml(issue.topic)} · ${length}`,
-    '',
-    `<b>${escapeHtml(issue.title)}</b>`,
-    escapeHtml(issue.summary),
-  ].join('\n');
-  return { text, buttons: [openButton(issue, siteUrl), { text: '✅ Read it', callback_data: `${readPrefix}${issue.date}` }] };
-}
-
-export function readButtons(issue: Issue, siteUrl: string): InlineButton[] {
-  return [openButton(issue, siteUrl), { text: '✅ Read', callback_data: 'done' }];
-}
-
-export function readTaps(updates: Update[], date: string, chatId: string): CallbackQuery[] {
-  return updates
-    .map((update) => update.callback_query)
-    .filter((query): query is CallbackQuery => query?.data === `${readPrefix}${date}` && String(query.from.id) === chatId);
-}
-
-function openButton(issue: Issue, siteUrl: string): InlineButton {
-  return { text: 'Open the story', url: new URL(`/a/${issue.date}/`, siteUrl).toString() };
-}
-
-function escapeHtml(text: string): string {
-  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  return {
+    topic: ntfyTopic,
+    title: `${openings[kind]} · ${issue.topic} · ${length}`,
+    message: `${issue.title}\n${issue.summary}`,
+    tags: ['books'],
+    click: storyUrl,
+    actions: [{ action: 'view', label: 'Open the story', url: storyUrl }, readAction(issue.date)],
+  };
 }

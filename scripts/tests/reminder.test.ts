@@ -1,50 +1,56 @@
 import { describe, expect, it } from 'vitest';
 import type { Issue } from '../../src/lib/types.ts';
-import { readTaps, reminderMessage } from '../lib/reminder.ts';
-import type { Update } from '../lib/telegram.ts';
+import { parseReadDates } from '../lib/ntfy.ts';
+import { reminder } from '../lib/reminder.ts';
 
 const issue: Issue = {
   date: '2026-12-06',
   format: 'adapted',
-  title: 'Salt & <secrets>',
-  sourceTitle: 'Salt',
-  url: 'https://en.wikipedia.org/wiki/Salt',
+  title: 'The Stone That Unlocked a Lost Language',
+  sourceTitle: 'Rosetta Stone',
+  url: 'https://en.wikipedia.org/wiki/Rosetta_Stone',
   publisher: 'Wikipedia',
   authors: [],
-  published: '2026-12-04T07:53:23Z',
-  topic: 'Life',
-  summary: 'How a rock seasoned history.',
-  wordCount: 1000,
-  readingMinutes: 5,
-  html: '<p>Salt.</p>',
+  published: '2026-12-04T20:42:20Z',
+  topic: 'History',
+  summary: 'A slab of rock helped scholars read a lost script.',
+  wordCount: 887,
+  readingMinutes: 4,
+  html: '<p>Text.</p>',
   license: { name: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' },
 };
 
-const tap = (data: string, fromId = 42): Update => ({
-  update_id: 1,
-  callback_query: { data, from: { id: fromId }, message: { message_id: 7, chat: { id: fromId } } },
-});
+describe('reminder', () => {
+  it('links to the story and offers a read button', () => {
+    const notification = reminder(issue, 'https://curio.example', 'morning');
 
-describe('reminderMessage', () => {
-  it('shows the story with an open link and a read button', () => {
-    const message = reminderMessage(issue, 'https://curio.example', 'morning');
-
-    expect(message.text).toBe('📖 Today’s story · Life · 5 min read\n\n<b>Salt &amp; &lt;secrets&gt;</b>\nHow a rock seasoned history.');
-    expect(message.buttons).toEqual([
-      { text: 'Open the story', url: 'https://curio.example/a/2026-12-06/' },
-      { text: '✅ Read it', callback_data: 'read:2026-12-06' },
+    expect(notification).toMatchObject({
+      topic: 'invuln_alerts',
+      title: '📖 Today’s story · History · 4 min read',
+      message: 'The Stone That Unlocked a Lost Language\nA slab of rock helped scholars read a lost script.',
+      click: 'https://curio.example/a/2026-12-06/',
+    });
+    expect(notification.actions).toEqual([
+      { action: 'view', label: 'Open the story', url: 'https://curio.example/a/2026-12-06/' },
+      { action: 'http', label: '✅ Read it', url: 'https://ntfy.sh/invuln_alerts-curio-read', method: 'POST', body: '2026-12-06', clear: true },
     ]);
   });
 
-  it('words the evening message as a nudge', () => {
-    expect(reminderMessage(issue, 'https://curio.example', 'evening').text).toMatch(/^⏰ Still waiting for you today/);
+  it('changes the wording through the day', () => {
+    expect(reminder(issue, 'https://curio.example', 'afternoon').title).toMatch(/^☕ Got a few minutes\?/);
+    expect(reminder(issue, 'https://curio.example', 'evening').title).toMatch(/^🌙 Last call/);
   });
 });
 
-describe('readTaps', () => {
-  it('finds taps on today’s read button from the reader only', () => {
-    const updates = [tap('read:2026-12-06'), tap('read:2026-12-05'), tap('read:2026-12-06', 99), { update_id: 2 }];
+describe('parseReadDates', () => {
+  it('reads the dates marked as read from the ntfy stream', () => {
+    const stream = [
+      '{"event":"open","topic":"invuln_alerts-curio-read"}',
+      '{"event":"message","message":"2026-12-05"}',
+      '{"event":"message","message":" 2026-12-06\\n"}',
+      '',
+    ].join('\n');
 
-    expect(readTaps(updates, '2026-12-06', '42')).toHaveLength(1);
+    expect(parseReadDates(stream)).toEqual(['2026-12-05', '2026-12-06']);
   });
 });

@@ -74,6 +74,7 @@ const isReadable = issue.format !== 'summary';
 </article>
 
 <script>
+  import { reportRead } from '../lib/ntfy.ts';
   import { add, includes, toggle } from '../lib/reading-list.ts';
 
   const article = document.querySelector<HTMLElement>('.article');
@@ -84,18 +85,23 @@ const isReadable = issue.format !== 'summary';
 
     const render = () => saveToggle.setAttribute('aria-pressed', String(includes('saved', entry)));
 
+    const markRead = () => {
+      if (!includes('read', entry)) reportRead(entry.date);
+      add('read', entry);
+    };
+
     saveToggle.addEventListener('click', () => {
       toggle('saved', entry);
       render();
     });
 
-    document.querySelector('[data-read-link]')?.addEventListener('click', () => add('read', entry));
+    document.querySelector('[data-read-link]')?.addEventListener('click', markRead);
 
     const end = document.querySelector('[data-reading-end]');
     if (end) {
       const observer = new IntersectionObserver(([visible]) => {
         if (!visible.isIntersecting) return;
-        add('read', entry);
+        markRead();
         observer.disconnect();
       });
       observer.observe(end);
