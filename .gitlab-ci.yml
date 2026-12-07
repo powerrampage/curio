@@ -1,0 +1,43 @@
+default:
+  image: node:24
+
+variables:
+  GITHUB_REPO: github.com/powerrampage/curio.git
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web"
+
+.latest-from-github:
+  before_script:
+    - git fetch --quiet "https://$GITHUB_REPO" main
+    - git checkout --quiet -B main FETCH_HEAD
+
+daily-issue:
+  extends: .latest-from-github
+  rules:
+    - if: $TASK == "daily"
+  cache:
+    key: npm
+    paths: [.npm/]
+  script:
+    - npm ci --cache .npm --prefer-offline
+    - npm test
+    - npm run fetch
+    - |
+      if [ -z "$(git status --porcelain data)" ]; then
+        echo "No new issue today."
+        exit 0
+      fi
+      git config user.name "powerrampage"
+      git config user.email "64687619+powerrampage@users.noreply.github.com"
+      git add data
+      git commit --quiet -m "Issue $(date -u +%F)"
+      git push --quiet "https://x-access-token:${GITHUB_TOKEN}@${GITHUB_REPO}" HEAD:main
+
+reminder:
+  extends: .latest-from-github
+  rules:
+    - if: $TASK == "remind"
+  script:
+    - node scripts/remind.ts "$KIND"

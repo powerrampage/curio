@@ -2,7 +2,7 @@
 
 One worthwhile article about the real world, every day. Curio shows a single article in a quiet reading view. You can save articles for later and keep track of what you've read. The **Aa** menu lets you change text size, font (Literata serif or Atkinson Hyperlegible sans) and background (auto, paper, sepia or night), and your choice is remembered in the browser.
 
-It's a static [Astro](https://astro.build) site. A GitHub Action adds a new issue each morning and Vercel redeploys it. There's no database, no server and nothing to pay for.
+It's a static [Astro](https://astro.build) site. A scheduled GitLab CI pipeline adds a new issue each morning and pushes it to GitHub, and Vercel redeploys it. There's no database, no server and nothing to pay for.
 
 ## Where the articles come from
 
@@ -91,16 +91,36 @@ npm run build      # static site in dist/
 
 ## Deploy (free)
 
-1. Push this folder to a GitHub repository.
+1. Push this folder to a public GitHub repository.
 2. In [Vercel](https://vercel.com/new), import the repository. Vercel detects Astro automatically, and the Hobby plan is enough.
-3. Add an Anthropic API key as a repository secret named `ANTHROPIC_API_KEY` (**Settings → Secrets and variables → Actions**). Without it, the workflow uses the feeds only.
-4. The **Daily issue** workflow in [.github/workflows/daily.yml](.github/workflows/daily.yml) runs at 01:00 UTC. It commits the new issue and Vercel redeploys. To get an issue straight away, start it from the repository's **Actions** tab with **Run workflow**.
+3. Set up the schedule on GitLab (below).
 
-The workflow commits under the GitHub account that owns the workflow. This matters because Vercel's Hobby plan only deploys commits from the account owner on private repositories. Because the workflow commits every day, GitHub won't disable the schedule for inactivity.
+### Schedule on GitLab CI
+
+The jobs live in [.gitlab-ci.yml](.gitlab-ci.yml). Each job first pulls the latest code from GitHub, so the GitLab copy never needs updating. The daily job pushes the new issue back to GitHub. GitLab's free plan includes 400 CI minutes a month; Curio uses about 100.
+
+1. **Create a GitHub token.** On GitHub go to **Settings → Developer settings → Fine-grained tokens** and create a token for the `curio` repository only, with **Contents: Read and write**.
+2. **Import the repository.** On GitLab choose **New project → Import project → Repository by URL** and enter `https://github.com/powerrampage/curio.git`.
+3. **Add the CI variables.** In the GitLab project go to **Settings → CI/CD → Variables**. Mark all three as **Masked**, and leave **Protect variable** unticked:
+   - `ANTHROPIC_API_KEY`: your Anthropic key,
+   - `GITHUB_TOKEN`: the token from step 1,
+   - `SITE_URL`: your Vercel address.
+4. **Create four pipeline schedules.** Go to **Build → Pipeline schedules**, set the time zone to **Tashkent** for each, and add the variables shown:
+
+   | Description | Cron | Variables |
+   | --- | --- | --- |
+   | Daily issue | `0 6 * * *` | `TASK=daily` |
+   | Morning reminder | `0 8 * * *` | `TASK=remind`, `KIND=morning` |
+   | Afternoon reminder | `30 14 * * *` | `TASK=remind`, `KIND=afternoon` |
+   | Evening reminder | `0 20 * * *` | `TASK=remind`, `KIND=evening` |
+
+5. **Test it.** Click the ▶ button next to **Daily issue**, then check that a new commit appears on GitHub.
+
+The old GitHub Actions workflows are still in `.github/workflows` but disabled.
 
 ## Reading reminders (ntfy)
 
-Curio sends phone notifications through [ntfy.sh](https://ntfy.sh) to the topic in [src/lib/ntfy.ts](src/lib/ntfy.ts). They arrive at **08:00**, **14:30** and **20:00** Tashkent time ([.github/workflows/reminders.yml](.github/workflows/reminders.yml)). Each one shows the headline, topic and reading time. Tapping it opens the story.
+Curio sends phone notifications through [ntfy.sh](https://ntfy.sh) to the topic in [src/lib/ntfy.ts](src/lib/ntfy.ts). They arrive at **08:00**, **14:30** and **20:00** Tashkent time (the GitLab pipeline schedules above). Each one shows the headline, topic and reading time. Tapping it opens the story.
 
 A reminder is skipped once today's story counts as read. It counts when either:
 - you reach the end of the article on the site, or
@@ -111,10 +131,10 @@ Both post today's date to a second ntfy topic, `<topic>-curio-read`, and each re
 Set it up once:
 
 1. Install the ntfy app (iOS or Android) and subscribe to your topic.
-2. In the GitHub repository, open **Settings → Secrets and variables → Actions** and add `SITE_URL` (as a variable or a secret) with your Vercel address, for example `https://curio.vercel.app`.
-3. Try it from **Actions → Reading reminders → Run workflow**.
+2. Make sure `SITE_URL` is set in the GitLab CI variables.
+3. Try it with the ▶ button next to a reminder schedule in GitLab.
 
-To change the times, edit the `cron` lines in the workflow. They are in UTC, so Tashkent time minus 5 hours. ntfy topics are public: anyone who knows the name can post to it, so pick a hard-to-guess name.
+To change the times, edit the pipeline schedules in GitLab. ntfy topics are public: anyone who knows the name can post to it, so pick a hard-to-guess name.
 
 ## Project layout
 
