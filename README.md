@@ -111,7 +111,7 @@ Both post today's date to a second ntfy topic, `<topic>-curio-read`, and each re
 Set it up once:
 
 1. Install the ntfy app (iOS or Android) and subscribe to your topic.
-2. In the GitHub repository, open **Settings → Secrets and variables → Actions → Variables** and add `SITE_URL` with your Vercel address, for example `https://curio.vercel.app`.
+2. In the GitHub repository, open **Settings → Secrets and variables → Actions** and add `SITE_URL` (as a variable or a secret) with your Vercel address, for example `https://curio.vercel.app`.
 3. Try it from **Actions → Reading reminders → Run workflow**.
 
 To change the times, edit the `cron` lines in the workflow. They are in UTC, so Tashkent time minus 5 hours. ntfy topics are public: anyone who knows the name can post to it, so pick a hard-to-guess name.

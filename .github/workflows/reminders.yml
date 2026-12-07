@@ -17,7 +17,6 @@ permissions:
 
 jobs:
   remind:
-    if: vars.SITE_URL != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -29,6 +28,6 @@ jobs:
 
       - name: Send reminder
         env:
-          SITE_URL: ${{ vars.SITE_URL }}
+          SITE_URL: ${{ vars.SITE_URL || secrets.SITE_URL }}
           KIND: ${{ inputs.kind || (github.event.schedule == '0 3 * * *' && 'morning') || (github.event.schedule == '30 9 * * *' && 'afternoon') || 'evening' }}
         run: node scripts/remind.ts "$KIND"

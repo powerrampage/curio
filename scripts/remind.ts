@@ -9,7 +9,10 @@ async function main(): Promise<void> {
   if (!kind) throw new Error(`Usage: node scripts/remind.ts ${reminderKinds.join('|')}`);
 
   const siteUrl = process.env.SITE_URL;
-  if (!siteUrl) throw new Error('Set SITE_URL first.');
+  if (!siteUrl) {
+    console.log('SITE_URL is not set; skipping reminders.');
+    return;
+  }
 
   if (!hasIssue(today)) {
     console.log(`No issue for ${today}; nothing to send.`);
