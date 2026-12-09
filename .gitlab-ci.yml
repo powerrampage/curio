@@ -23,7 +23,7 @@ daily-issue:
   script:
     - npm ci --cache .npm --prefer-offline
     - npm test
-    - if [ "$REPLACE" = "true" ]; then npm run fetch:another; else npm run fetch; fi
+    - npm run fetch
     - |
       if [ -z "$(git status --porcelain data)" ]; then
         echo "No new issue today."

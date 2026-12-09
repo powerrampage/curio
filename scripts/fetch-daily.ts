@@ -6,7 +6,7 @@ import { unsplashPhotos } from './lib/unsplash.ts';
 import { claudeWriter } from './lib/writer.ts';
 
 const today = new Date().toISOString().slice(0, 10);
-const replaceToday = process.argv.includes('--replace');
+const replaceToday = process.argv.includes('--replace') || process.env.REPLACE === 'true';
 const unsplashKey = process.env.UNSPLASH_ACCESS_KEY;
 
 async function main(): Promise<void> {
