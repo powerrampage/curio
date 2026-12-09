@@ -13,7 +13,12 @@ export function hasIssue(date: string): boolean {
 
 export async function usedUrls(): Promise<Set<string>> {
   const issues = await readIssues();
-  return new Set([...issues.map((issue) => issue.url), ...(await readSkippedUrls())]);
+  return new Set([...issues.flatMap((issue) => ('url' in issue ? [issue.url] : [])), ...(await readSkippedUrls())]);
+}
+
+export async function publishedTitles(): Promise<string[]> {
+  const issues = await readIssues();
+  return issues.filter((issue) => issue.format === 'essay').map((issue) => issue.title);
 }
 
 export async function saveIssue(issue: Issue): Promise<string> {
@@ -29,8 +34,10 @@ export async function readIssue(date: string): Promise<Issue> {
 
 export async function skipIssue(date: string): Promise<Issue> {
   const issue = await readIssue(date);
-  const skipped = await readSkippedUrls();
-  await writeFile(skippedPath, `${JSON.stringify([...skipped, issue.url], null, 2)}\n`);
+  if ('url' in issue) {
+    const skipped = await readSkippedUrls();
+    await writeFile(skippedPath, `${JSON.stringify([...skipped, issue.url], null, 2)}\n`);
+  }
   return issue;
 }
 

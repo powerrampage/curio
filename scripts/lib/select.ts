@@ -1,4 +1,4 @@
-import { topics, type Topic } from '../../src/lib/types.ts';
+import { feedTopics, type FeedTopic } from '../../src/lib/types.ts';
 import type { Candidate } from './candidates.ts';
 
 const minWords = 400;
@@ -7,7 +7,7 @@ const minReadingEase = 30;
 const comfortableReadingEase = 50;
 const dayMs = 24 * 60 * 60 * 1000;
 
-export const unsuitableTitle = /\blive\b|week in review|newsletter|podcast|quiz|election|trump|biden|congress|senate|parliament|tariff/i;
+const unsuitableTitle = /\blive\b|week in review|newsletter|podcast|quiz|election|trump|biden|congress|senate|parliament|tariff/i;
 const unsuitableUrl = /\/live\//;
 
 export function pickArticle(candidates: Candidate[], issueDate: string, alreadyPublished: Set<string>): Candidate | undefined {
@@ -19,10 +19,14 @@ export function pickArticle(candidates: Candidate[], issueDate: string, alreadyP
   return undefined;
 }
 
-export function topicRotationFor(issueDate: string): Topic[] {
+export function topicRotationFor(issueDate: string): FeedTopic[] {
+  return rotationFor(feedTopics, issueDate);
+}
+
+export function rotationFor<T>(items: readonly T[], issueDate: string): T[] {
   const dayNumber = Math.floor(Date.parse(issueDate) / dayMs);
-  const start = dayNumber % topics.length;
-  return [...topics.slice(start), ...topics.slice(0, start)];
+  const start = dayNumber % items.length;
+  return [...items.slice(start), ...items.slice(0, start)];
 }
 
 function bestForTopic(candidates: Candidate[]): Candidate | undefined {

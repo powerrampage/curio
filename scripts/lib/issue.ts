@@ -1,11 +1,11 @@
-import type { AdaptedIssue, Issue, Topic } from '../../src/lib/types.ts';
+import { essayTopics, type EssayIssue, type EssayTopic, type Issue, type Photo } from '../../src/lib/types.ts';
 import { toCandidate, withoutDuplicateUrls, type Candidate } from './candidates.ts';
 import { fetchText } from './http.ts';
 import { parseFeed } from './parse.ts';
-import { pickArticle, topicRotationFor } from './select.ts';
+import { pickArticle, rotationFor } from './select.ts';
 import type { Source } from './sources.ts';
-import { fetchWikipediaArticle, shortlistFor, wikipediaLicense, type WikipediaArticle } from './wikipedia.ts';
-import type { AdaptedArticle, Writer } from './writer.ts';
+import type { PhotoFinder } from './unsplash.ts';
+import type { Essay, Writer } from './writer.ts';
 
 const wordsPerMinute = 200;
 
@@ -15,41 +15,44 @@ export interface IssueRequest {
   sources: Source[];
 }
 
-export interface AdaptedIssueRequest {
+export interface EssayIssueRequest {
   date: string;
-  alreadyPublished: Set<string>;
+  publishedTitles: string[];
   writer: Writer;
+  findPhoto?: PhotoFinder;
 }
 
 export class NoSourcesReachable extends Error {}
 
-export async function buildAdaptedIssue(request: AdaptedIssueRequest): Promise<AdaptedIssue | undefined> {
-  const { writer } = request;
-  for (const topic of topicRotationFor(request.date)) {
-    const hits = await shortlistFor(topic, request.alreadyPublished);
-    if (hits.length === 0) continue;
-    const article = await fetchWikipediaArticle((await writer.choose(hits, topic)).title);
-    return toAdaptedIssue(article, await writer.adapt(article), topic, request.date);
-  }
-  return undefined;
+export async function buildEssayIssue(request: EssayIssueRequest): Promise<EssayIssue> {
+  const [topic] = rotationFor(essayTopics, request.date);
+  const essay = await request.writer.write(topic, request.publishedTitles);
+  const photo = request.findPhoto && (await photoFor(essay.photoQuery, request.findPhoto));
+  return toEssayIssue(essay, topic, request.date, photo);
 }
 
-export function toAdaptedIssue(article: WikipediaArticle, adapted: AdaptedArticle, topic: Topic, date: string): AdaptedIssue {
+async function photoFor(query: string, findPhoto: PhotoFinder): Promise<Photo | undefined> {
+  try {
+    return await findPhoto(query);
+  } catch (error) {
+    console.warn(`No photo for "${query}" (${errorMessage(error)}).`);
+    return undefined;
+  }
+}
+
+export function toEssayIssue(essay: Essay, topic: EssayTopic, date: string, photo?: Photo): EssayIssue {
   return {
     date,
-    format: 'adapted',
-    title: adapted.headline,
-    sourceTitle: article.title,
-    url: article.url,
-    publisher: 'Wikipedia',
-    authors: [],
-    published: article.revised,
+    format: 'essay',
+    title: essay.title,
     topic,
-    summary: adapted.dek,
-    wordCount: adapted.wordCount,
-    readingMinutes: readingMinutes(adapted.wordCount),
-    html: adapted.html,
-    license: wikipediaLicense,
+    summary: essay.dek,
+    wordCount: essay.wordCount,
+    readingMinutes: readingMinutes(essay.wordCount),
+    html: essay.html,
+    takeaway: essay.takeaway,
+    questions: essay.questions,
+    ...(photo && { photo }),
   };
 }
 

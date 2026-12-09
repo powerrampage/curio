@@ -1,9 +1,9 @@
-import type { License, Topic } from '../../src/lib/types.ts';
+import type { FeedTopic, License } from '../../src/lib/types.ts';
 
 interface SourceBase {
   url: string;
   publisher: string;
-  topic: Topic;
+  topic: FeedTopic;
   maxAgeDays: number;
 }
 

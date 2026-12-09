@@ -8,7 +8,6 @@ interface Props {
 }
 
 const { issue } = Astro.props;
-const byline = issue.authors.length > 0 ? `By ${formatAuthors(issue.authors)}` : undefined;
 const isReadable = issue.format !== 'summary';
 ---
 
@@ -23,7 +22,7 @@ const isReadable = issue.format !== 'summary';
   <header class="article-header">
     <p class="kicker">
       <span class="topic">{issue.topic}</span>
-      {issue.format !== 'adapted' && (
+      {(issue.format === 'full-text' || issue.format === 'summary') && (
         <>
           <span aria-hidden="true">·</span>
           <time datetime={issue.published}>{formatLongDate(issue.published)}</time>
@@ -36,17 +35,21 @@ const isReadable = issue.format !== 'summary';
     {isReadable && issue.summary && <p class="dek">{issue.summary}</p>}
     <div class="byline">
       <p class="credits">
-        {issue.format === 'adapted' ? (
+        {issue.format === 'essay' && <span>Written with AI for Curio</span>}
+        {issue.format === 'adapted' && (
           <span>
             Written with AI from <a href={issue.url} target="_blank" rel="noopener">“{issue.sourceTitle}” on {issue.publisher}</a>
           </span>
-        ) : (
+        )}
+        {(issue.format === 'full-text' || issue.format === 'summary') && (
           <>
-            {byline && <span>{byline}</span>}
+            {issue.authors.length > 0 && <span>By {formatAuthors(issue.authors)}</span>}
             <a href={issue.url} target="_blank" rel="noopener">{issue.publisher}</a>
           </>
         )}
-        {isReadable && <a href={issue.license.url} target="_blank" rel="noopener license">{issue.license.name}</a>}
+        {(issue.format === 'full-text' || issue.format === 'adapted') && (
+          <a href={issue.license.url} target="_blank" rel="noopener license">{issue.license.name}</a>
+        )}
       </p>
       <button type="button" class="save-toggle" aria-pressed="false">
         <span data-off>Save</span><span data-on>Saved</span>
@@ -56,7 +59,29 @@ const isReadable = issue.format !== 'summary';
 
   {isReadable ? (
     <>
+      {issue.format === 'essay' && issue.photo && (
+        <figure class="lead-photo" style={`--photo-color: ${issue.photo.color}`}>
+          <img src={issue.photo.url} alt={issue.photo.alt} width="1600" height="1000" />
+          <figcaption>
+            Photo by <a href={issue.photo.photographerUrl} target="_blank" rel="noopener">{issue.photo.photographer}</a>{' on '}
+            <a href={issue.photo.sourceUrl} target="_blank" rel="noopener">Unsplash</a>
+          </figcaption>
+        </figure>
+      )}
       <div class="prose" set:html={issue.html} />
+      {issue.format === 'essay' && (
+        <>
+          {issue.takeaway && <p class="takeaway">{issue.takeaway}</p>}
+          {issue.questions.length > 0 && (
+            <aside class="food-for-thought">
+              <h2>Food for thought</h2>
+              <ul>
+                {issue.questions.map((question) => <li>{question}</li>)}
+              </ul>
+            </aside>
+          )}
+        </>
+      )}
       <div data-reading-end aria-hidden="true"></div>
       {issue.format === 'full-text' && issue.counterPixelUrl && (
         <img class="counter-pixel" src={issue.counterPixelUrl} alt="" width="1" height="1" referrerpolicy="no-referrer-when-downgrade" />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { topics, type Topic } from '../../src/lib/types.ts';
+import { feedTopics, type FeedTopic } from '../../src/lib/types.ts';
 import type { Candidate } from '../lib/candidates.ts';
 import { pickArticle, topicRotationFor } from '../lib/select.ts';
 import type { Source } from '../lib/sources.ts';
@@ -8,7 +8,7 @@ const issueDate = '2026-12-06';
 const todaysTopic = topicRotationFor(issueDate)[0];
 const nextTopic = topicRotationFor(issueDate)[1];
 
-function source(topic: Topic, format: Source['format'], maxAgeDays = 14): Source {
+function source(topic: FeedTopic, format: Source['format'], maxAgeDays = 14): Source {
   if (format === 'summary') return { format, topic, maxAgeDays, publisher: 'Summary Publisher', url: 'https://example.org/feed' };
   return {
     format,
@@ -20,7 +20,7 @@ function source(topic: Topic, format: Source['format'], maxAgeDays = 14): Source
   };
 }
 
-function fullText(overrides: Partial<Candidate> = {}, topic: Topic = todaysTopic): Candidate {
+function fullText(overrides: Partial<Candidate> = {}, topic: FeedTopic = todaysTopic): Candidate {
   return {
     title: 'An interesting article',
     url: `https://example.org/${Math.random()}`,
@@ -35,7 +35,7 @@ function fullText(overrides: Partial<Candidate> = {}, topic: Topic = todaysTopic
   };
 }
 
-function summary(overrides: Partial<Candidate> = {}, topic: Topic = todaysTopic): Candidate {
+function summary(overrides: Partial<Candidate> = {}, topic: FeedTopic = todaysTopic): Candidate {
   return fullText({ html: '', wordCount: 0, readingEase: 0, source: source(topic, 'summary', 7), ...overrides }, topic);
 }
 
@@ -45,7 +45,7 @@ describe('topicRotationFor', () => {
     const tomorrow = topicRotationFor('2026-12-07');
 
     expect(today[0]).not.toBe(tomorrow[0]);
-    expect([...today].sort()).toEqual([...topics].sort());
+    expect([...today].sort()).toEqual([...feedTopics].sort());
   });
 });
 

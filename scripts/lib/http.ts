@@ -10,8 +10,8 @@ export function fetchText(url: string): Promise<string> {
   return withRetries(async () => (await request(url, feedTypes)).text());
 }
 
-export function fetchJson<T>(url: string): Promise<T> {
-  return withRetries(async () => (await request(url, 'application/json')).json() as Promise<T>);
+export function fetchJson<T>(url: string, headers: Record<string, string> = {}): Promise<T> {
+  return withRetries(async () => (await request(url, 'application/json', headers)).json() as Promise<T>);
 }
 
 async function withRetries<T>(attempt: () => Promise<T>): Promise<T> {
@@ -27,9 +27,9 @@ async function withRetries<T>(attempt: () => Promise<T>): Promise<T> {
   throw lastError;
 }
 
-async function request(url: string, accept: string): Promise<Response> {
+async function request(url: string, accept: string, headers: Record<string, string> = {}): Promise<Response> {
   const response = await fetch(url, {
-    headers: { 'User-Agent': userAgent, Accept: accept },
+    headers: { 'User-Agent': userAgent, Accept: accept, ...headers },
     signal: AbortSignal.timeout(timeoutMs),
   });
   if (!response.ok) throw new Error(`${response.status} ${response.statusText} for ${url}`);

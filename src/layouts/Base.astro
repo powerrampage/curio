@@ -11,7 +11,7 @@ interface Props {
   description?: string;
 }
 
-const { title, description = 'One worthwhile article about the real world, every day.' } = Astro.props;
+const { title, description = 'One short, engaging read a day, in clear English.' } = Astro.props;
 const pageTitle = title ? `${title} · Curio` : 'Curio · One article a day';
 const currentPath = Astro.url.pathname;
 ---
@@ -43,8 +43,8 @@ const currentPath = Astro.url.pathname;
     </main>
     <footer class="colophon">
       <p>
-        Curio picks one story a day. Most are written with AI from a Wikipedia article, using only that article's facts, and link
-        to it. Otherwise Curio shows a shared article in full with credit, or the publisher's own summary and a link.
+        Curio brings you one short read a day about the mind, habits and modern life, written with AI in clear English for
+        learners. If that fails, it shows a shared article in full with credit, or the publisher's own summary and a link.
       </p>
     </footer>
   </body>

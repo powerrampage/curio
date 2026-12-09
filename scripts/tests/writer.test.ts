@@ -1,77 +1,114 @@
 import type Anthropic from '@anthropic-ai/sdk';
-import { describe, expect, it } from 'vitest';
-import { toAdaptedIssue } from '../lib/issue.ts';
-import type { SearchHit } from '../lib/wikipedia.ts';
-import { claudeWriter, toAdaptedArticle, type Adaptation } from '../lib/writer.ts';
+import { describe, expect, it, vi } from 'vitest';
+import { buildEssayIssue, toEssayIssue } from '../lib/issue.ts';
+import { toPhoto, type UnsplashPhoto } from '../lib/unsplash.ts';
+import { claudeWriter, toEssay, type Draft, type Writer } from '../lib/writer.ts';
 
-const article = { title: 'Tea', url: 'https://en.wikipedia.org/wiki/Tea', revised: '2026-12-01T08:00:00Z', text: 'Tea is a drink.' };
-const tenWordSentence = 'Tea is one of the most loved drinks on earth. ';
+const tenWordSentence = 'We check our phones before we get out of bed. ';
 
-function adaptation(wordsPerParagraph = 100): Adaptation {
+function draft(wordsPerParagraph = 50): Draft {
   const paragraph = tenWordSentence.repeat(wordsPerParagraph / 10).trim();
   return {
-    headline: ' The leaf that warmed the world ',
-    dek: 'How a plant became a habit.',
+    title: ' The Right to Be **Offline** ',
+    dek: 'Why a quiet hour is worth more than a busy one.',
     sections: [
-      { heading: '', paragraphs: [paragraph, paragraph, paragraph] },
-      { heading: 'Milk & <sugar>', paragraphs: [paragraph, paragraph, paragraph, paragraph, paragraph, '  '] },
+      { heading: '', paragraphs: [`Emma felt **restless** & <tired>. ${paragraph}`, paragraph] },
+      { heading: 'A small **experiment**', paragraphs: [paragraph, paragraph, paragraph, paragraph, paragraph, paragraph, '  '] },
     ],
+    takeaway: 'Your attention is **yours** to give.',
+    questions: ['Could you spend a day offline?', ' ', 'What would you miss most?', 'Why?', 'Who decides?'],
+    photoQuery: 'person lying on grass',
   };
 }
-
-const hits: SearchHit[] = ['Tea', 'Salt'].map((title) => ({ title, description: '', url: `https://en.wikipedia.org/wiki/${title}`, length: 60_000 }));
 
 function fakeClient(parsed_output: object | null, stop_reason = 'end_turn'): Anthropic {
   return { messages: { parse: async () => ({ stop_reason, parsed_output }) } } as unknown as Anthropic;
 }
 
-describe('toAdaptedArticle', () => {
-  it('renders sections as escaped paragraphs and headings', () => {
-    const adapted = toAdaptedArticle(adaptation());
+const unsplashPhoto: UnsplashPhoto = {
+  alt_description: 'woman lying on green grass',
+  color: '#264026',
+  urls: { raw: 'https://images.unsplash.com/photo-1?ixid=abc' },
+  links: { download_location: 'https://api.unsplash.com/photos/1/download' },
+  user: { name: 'Ana Lee', links: { html: 'https://unsplash.com/@ana' } },
+};
 
-    expect(adapted.headline).toBe('The leaf that warmed the world');
-    expect(adapted.wordCount).toBe(8 * 100 + 3);
-    expect(adapted.html.startsWith('<p>Tea is one')).toBe(true);
-    expect(adapted.html).toContain('<h2>Milk &amp; &lt;sugar&gt;</h2><p>');
-    expect(adapted.html).not.toContain('<p></p>');
+describe('toEssay', () => {
+  it('renders escaped paragraphs with bold phrases', () => {
+    const essay = toEssay(draft());
+
+    expect(essay.title).toBe('The Right to Be Offline');
+    expect(essay.html.startsWith('<p>Emma felt <strong>restless</strong> &amp; &lt;tired&gt;.')).toBe(true);
+    expect(essay.html).toContain('<h2>A small experiment</h2><p>');
+    expect(essay.html).not.toContain('<p></p>');
+    expect(essay.wordCount).toBe(8 * 50 + 8);
   });
 
-  it('rejects a story that is too short or too long', () => {
-    expect(() => toAdaptedArticle(adaptation(50))).toThrow('has 403 words');
-    expect(() => toAdaptedArticle(adaptation(300))).toThrow('has 2403 words');
+  it('keeps three non-empty questions and a plain takeaway', () => {
+    const essay = toEssay(draft());
+
+    expect(essay.questions).toEqual(['Could you spend a day offline?', 'What would you miss most?', 'Why?']);
+    expect(essay.takeaway).toBe('Your attention is yours to give.');
+  });
+
+  it('rejects an essay that is too short or too long', () => {
+    expect(() => toEssay(draft(30))).toThrow('has 248 words');
+    expect(() => toEssay(draft(130))).toThrow('has 1048 words');
   });
 });
 
 describe('claudeWriter', () => {
-  it('returns the subject Claude picked by number', async () => {
-    expect((await claudeWriter(fakeClient({ number: 2 })).choose(hits, 'Life')).title).toBe('Salt');
-  });
-
-  it('falls back to the first subject when the number is out of range', async () => {
-    expect((await claudeWriter(fakeClient({ number: 9 })).choose(hits, 'Life')).title).toBe('Tea');
-  });
-
-  it('returns the adapted story', async () => {
-    expect((await claudeWriter(fakeClient(adaptation())).adapt(article)).dek).toBe('How a plant became a habit.');
+  it('returns the essay Claude wrote', async () => {
+    expect((await claudeWriter(fakeClient(draft())).write('Modern life', [])).photoQuery).toBe('person lying on grass');
   });
 
   it('fails when Claude stops early', async () => {
-    await expect(claudeWriter(fakeClient(null, 'refusal')).adapt(article)).rejects.toThrow('stopped early (refusal)');
+    await expect(claudeWriter(fakeClient(null, 'refusal')).write('Mind', [])).rejects.toThrow('stopped early (refusal)');
   });
 });
 
-describe('toAdaptedIssue', () => {
-  it('credits the Wikipedia article under its licence', () => {
-    const issue = toAdaptedIssue(article, toAdaptedArticle(adaptation()), 'Life', '2026-12-06');
+describe('toPhoto', () => {
+  it('sizes the image and credits the photographer with a referral link', () => {
+    expect(toPhoto(unsplashPhoto, 'grass')).toEqual({
+      url: 'https://images.unsplash.com/photo-1?ixid=abc&auto=format&fit=crop&w=1600&h=1000&q=75',
+      alt: 'woman lying on green grass',
+      color: '#264026',
+      photographer: 'Ana Lee',
+      photographerUrl: 'https://unsplash.com/@ana?utm_source=curio&utm_medium=referral',
+      sourceUrl: 'https://unsplash.com/?utm_source=curio&utm_medium=referral',
+    });
+  });
+});
+
+describe('buildEssayIssue', () => {
+  const writer: Writer = { write: async () => toEssay(draft()) };
+
+  it('builds an essay issue on the theme of the day', async () => {
+    const issue = await buildEssayIssue({ date: '2026-12-09', publishedTitles: [], writer });
 
     expect(issue).toMatchObject({
-      format: 'adapted',
-      title: 'The leaf that warmed the world',
-      sourceTitle: 'Tea',
-      url: 'https://en.wikipedia.org/wiki/Tea',
-      publisher: 'Wikipedia',
-      readingMinutes: 4,
-      license: { name: 'CC BY-SA 4.0' },
+      format: 'essay',
+      date: '2026-12-09',
+      title: 'The Right to Be Offline',
+      summary: 'Why a quiet hour is worth more than a busy one.',
+      readingMinutes: 2,
     });
+    expect(issue).not.toHaveProperty('photo');
+  });
+
+  it('publishes without a photo when the photo search fails', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const findPhoto = async () => {
+      throw new Error('401 Unauthorized');
+    };
+
+    const issue = await buildEssayIssue({ date: '2026-12-09', publishedTitles: [], writer, findPhoto });
+
+    expect(issue).not.toHaveProperty('photo');
+  });
+
+  it('keeps the photo it found', () => {
+    const photo = toPhoto(unsplashPhoto, 'grass');
+    expect(toEssayIssue(toEssay(draft()), 'Mind', '2026-12-09', photo).photo).toBe(photo);
   });
 });

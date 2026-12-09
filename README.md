@@ -1,29 +1,27 @@
 # Curio
 
-One worthwhile article about the real world, every day. Curio shows a single article in a quiet reading view. You can save articles for later and keep track of what you've read. The **Aa** menu lets you change text size, font (Literata serif or Atkinson Hyperlegible sans) and background (auto, paper, sepia or night), and your choice is remembered in the browser.
+One short, engaging read a day, in clear English. Curio shows a single article in a quiet reading view. You can save articles for later and keep track of what you've read. The **Aa** menu lets you change text size, font (Literata serif or Atkinson Hyperlegible sans) and background (auto, paper, sepia or night), and your choice is remembered in the browser.
 
 It's a static [Astro](https://astro.build) site. A scheduled GitLab CI pipeline adds a new issue each morning and pushes it to GitHub, and Vercel redeploys it. There's no database, no server and nothing to pay for.
 
 ## Where the articles come from
 
-Each day has a topic: Life, Health, Sport, History, Science or Culture.
+### AI essay (the usual daily story)
 
-### AI edition (the usual daily story)
+Each day Claude Haiku writes a short, original essay in the style of popular magazine posts: think "The Right to Be Offline", "It's Okay to Be Selfish" or "Why Do We Want Cold Water After Something Sweet?". It's written for IELTS learners who rarely read for fun.
 
-Claude Haiku rewrites one Wikipedia article on today's topic into an engaging 4–7 minute read for IELTS learners. The English is clear and at about B2 level, full of useful collocations and linking phrases.
+- **Themes:** the theme rotates daily through Mind, Habits, Relationships, Modern life, Work & study and Curious questions. Claude picks a specific idea within it and is given every earlier essay title so it doesn't repeat itself.
+- **Style:** B1–B2 English, short paragraphs, a hook at the start, the reader addressed as "you", and the other side of the idea before the end. Five to eight useful words and phrases are **highlighted**. The essay ends with a takeaway line and three "Food for thought" questions that also work as IELTS speaking practice.
+- **Honesty:** essays are about ideas and everyday life, not news. Claude is told never to invent statistics, studies, experts or quotes. The page says "Written with AI for Curio".
+- **Photo (optional):** with an `UNSPLASH_ACCESS_KEY`, Curio searches [Unsplash](https://unsplash.com/developers) for a photo that matches the essay and credits the photographer, as Unsplash's free API requires. Without the key, or if the search fails, the essay is published without a photo.
+- **Checks:** an essay shorter than 350 words or longer than 1,000 words is rejected, as is one where the model stops early.
+- **Cost:** under a cent a day with `claude-haiku-5-5`. Unsplash is free.
 
-- **Which article:** Curio searches Wikipedia's Featured and Good articles on the topic and shortlists the 40 most-linked unused ones. Those are general subjects such as Salt, the Rosetta Stone, the FIFA World Cup or the Solar System. Claude then picks the one a reluctant reader is most likely to find interesting. Each article is used only once.
-- **Facts:** the model may use only facts stated in that article. It is told never to add facts, numbers, names or quotes.
-- **Labels:** the page says "Written with AI from "<article>" on Wikipedia" and links to the original, which lists the sources.
-- **Licence:** Wikipedia text is [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), which allows adapting it. The adaptation is credited and shared under the same licence.
-- **Checks:** a story that comes back shorter than 700 words or longer than 1,800 words is rejected, as is one where the model stops early.
-- **Cost:** about a cent a day with `claude-haiku-5-5`.
-
-Only Wikipedia is adapted. Library of Congress and Global Voices posts are often shorter than the story they'd become, so adapting them would mean padding. The Conversation's licence forbids changes. BBC, NPR and The Guardian don't allow reuse.
+Earlier issues that were rewritten from Wikipedia articles still show their source and licence.
 
 ### Feeds (the fallback)
 
-If the AI edition can't be made (no API key, Wikipedia or the API is down, or the story fails its checks), Curio falls back to publishers' feeds and never writes anything there. A story is shown in **full** when its licence allows it. Otherwise Curio shows the publisher's **own summary**, clearly labelled, with a button to read the rest on their site.
+If the essay can't be made (no API key, the API is down, or the essay fails its checks), Curio falls back to publishers' feeds, each with a topic (Life, Health, Sport, History, Science or Culture), and never writes anything there. A story is shown in **full** when its licence allows it. Otherwise Curio shows the publisher's **own summary**, clearly labelled, with a button to read the rest on their site.
 
 | Topic | Full text | Summary and link |
 | --- | --- | --- |
@@ -50,7 +48,7 @@ Images are always removed. News photos are usually licensed from agencies such a
 
 ## How a daily issue is picked
 
-`npm run fetch` (in [scripts/fetch-daily.ts](scripts/fetch-daily.ts)) first tries the AI edition: it shortlists Wikipedia articles for today's topic ([scripts/lib/wikipedia.ts](scripts/lib/wikipedia.ts)), and Claude picks one and rewrites it ([scripts/lib/writer.ts](scripts/lib/writer.ts)). If that fails, it uses the feeds:
+`npm run fetch` (in [scripts/fetch-daily.ts](scripts/fetch-daily.ts)) first asks Claude for today's essay ([scripts/lib/writer.ts](scripts/lib/writer.ts)) and looks for a photo ([scripts/lib/unsplash.ts](scripts/lib/unsplash.ts)). If the essay fails, it uses the feeds:
 
 1. Fetches the feeds listed in [scripts/lib/sources.ts](scripts/lib/sources.ts).
 2. Strips page furniture, images, embedded posts and unsafe markup from each article, and podcast promos from summaries.
@@ -83,7 +81,7 @@ Other commands:
 ```bash
 npm test           # unit tests for parsing, cleaning, selection and adaptation
 npm run check      # type check
-npm run fetch      # fetch today's issue into data/issues/ (put ANTHROPIC_API_KEY=... in .env for the AI edition)
+npm run fetch      # fetch today's issue into data/issues/ (put ANTHROPIC_API_KEY=... and optionally UNSPLASH_ACCESS_KEY=... in .env)
 npm run fetch:another  # swap today's issue for a different article
 npm run remind morning # send today's reminder (morning, afternoon or evening; needs SITE_URL)
 npm run build      # static site in dist/
@@ -101,10 +99,11 @@ The jobs live in [.gitlab-ci.yml](.gitlab-ci.yml). Each job first pulls the late
 
 1. **Create a GitHub token.** On GitHub go to **Settings → Developer settings → Fine-grained tokens** and create a token for the `curio` repository only, with **Contents: Read and write**.
 2. **Import the repository.** On GitLab choose **New project → Import project → Repository by URL** and enter `https://github.com/powerrampage/curio.git`.
-3. **Add the CI variables.** In the GitLab project go to **Settings → CI/CD → Variables**. Mark all three as **Masked**, and leave **Protect variable** unticked:
+3. **Add the CI variables.** In the GitLab project go to **Settings → CI/CD → Variables**. Mark them all as **Masked**, and leave **Protect variable** unticked:
    - `ANTHROPIC_API_KEY`: your Anthropic key,
    - `GITHUB_TOKEN`: the token from step 1,
-   - `SITE_URL`: your Vercel address.
+   - `SITE_URL`: your Vercel address,
+   - `UNSPLASH_ACCESS_KEY` (optional): the Access Key of a free Unsplash app, for photos.
 4. **Create four pipeline schedules.** Go to **Build → Pipeline schedules**, set the time zone to **Tashkent** for each, and add the variables shown:
 
    | Description | Cron | Variables |
@@ -139,7 +138,7 @@ To change the times, edit the pipeline schedules in GitLab. ntfy topics are publ
 ## Project layout
 
 ```
-scripts/            daily fetcher (Wikipedia → AI edition, or feeds → cleaned article; then a JSON issue)
+scripts/            daily fetcher (Claude → essay with an Unsplash photo, or feeds → cleaned article; then a JSON issue)
 scripts/tests/      Vitest tests with small fixture feeds
 data/issues/        the archive, one JSON file per day
 src/pages/          home, /a/[date], /library

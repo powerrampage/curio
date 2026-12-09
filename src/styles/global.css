@@ -383,6 +383,75 @@ h1 {
   margin-bottom: 0.5em;
 }
 
+.prose strong {
+  font-weight: 650;
+  background: linear-gradient(transparent 62%, var(--accent-soft) 62%);
+}
+
+.lead-photo {
+  margin: 0 0 2.5rem;
+}
+
+.lead-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  border-radius: 14px;
+  background: var(--photo-color, var(--rule));
+}
+
+.lead-photo figcaption {
+  margin-top: 0.6rem;
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.lead-photo figcaption a {
+  color: inherit;
+}
+
+.takeaway {
+  margin: 2.5rem 0;
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 3px solid var(--accent);
+  font-size: calc(var(--text-size) * 1.2);
+  font-style: italic;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.food-for-thought {
+  margin: 2.5rem 0 0;
+  padding: 1.75rem 2rem;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+
+.food-for-thought h2 {
+  margin: 0 0 1rem;
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.food-for-thought ul {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: var(--text-size);
+  line-height: 1.6;
+}
+
+.food-for-thought li + li {
+  margin-top: 0.6em;
+}
+
 .summary-panel {
   margin-top: 0.5rem;
   padding: 2rem;
@@ -553,6 +622,10 @@ h1 {
 
   .prose {
     line-height: 1.75;
+  }
+
+  .food-for-thought {
+    padding: 1.4rem 1.25rem;
   }
 }
 
