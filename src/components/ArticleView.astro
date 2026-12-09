@@ -1,6 +1,5 @@
 ---
-import { formatAuthors, formatIssueDate, formatLongDate } from '../lib/format.ts';
-import { issueNumber } from '../lib/issues.ts';
+import { formatAuthors, formatLongDate } from '../lib/format.ts';
 import type { Issue } from '../lib/types.ts';
 
 interface Props {
@@ -13,57 +12,46 @@ const isReadable = issue.format !== 'summary';
 
 <div class="reading-progress" aria-hidden="true"></div>
 
-<p class="issue-line">
-  <span>No. {issueNumber(issue)}</span>
-  <time datetime={issue.date}>{formatIssueDate(issue.date)}</time>
-</p>
-
 <article class="article" data-date={issue.date} data-title={issue.title}>
   <header class="article-header">
-    <p class="kicker">
-      <span class="topic">{issue.topic}</span>
-      {(issue.format === 'full-text' || issue.format === 'summary') && (
-        <>
-          <span aria-hidden="true">·</span>
-          <time datetime={issue.published}>{formatLongDate(issue.published)}</time>
-        </>
-      )}
-      <span aria-hidden="true">·</span>
-      <span>{isReadable ? `${issue.readingMinutes} min read` : `Read on ${issue.publisher}`}</span>
-    </p>
-    <h1>{issue.title}</h1>
-    {isReadable && issue.summary && <p class="dek">{issue.summary}</p>}
-    <div class="byline">
-      <p class="credits">
-        {issue.format === 'essay' && <span>Written with AI for Curio</span>}
-        {issue.format === 'adapted' && (
-          <span>
-            Written with AI from <a href={issue.url} target="_blank" rel="noopener">“{issue.sourceTitle}” on {issue.publisher}</a>
-          </span>
-        )}
-        {(issue.format === 'full-text' || issue.format === 'summary') && (
-          <>
-            {issue.authors.length > 0 && <span>By {formatAuthors(issue.authors)}</span>}
-            <a href={issue.url} target="_blank" rel="noopener">{issue.publisher}</a>
-          </>
-        )}
-        {(issue.format === 'full-text' || issue.format === 'adapted') && (
-          <a href={issue.license.url} target="_blank" rel="noopener license">{issue.license.name}</a>
-        )}
+    <div class="kicker-row">
+      <p class="kicker">
+        <span class="topic">{issue.topic}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={issue.date}>{formatLongDate(issue.date)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{isReadable ? `${issue.readingMinutes} min read` : `Read on ${issue.publisher}`}</span>
       </p>
       <button type="button" class="save-toggle" aria-pressed="false">
         <span data-off>Save</span><span data-on>Saved</span>
       </button>
     </div>
+    <h1>{issue.title}</h1>
+    {isReadable && issue.summary && <p class="dek">{issue.summary}</p>}
+    {issue.format !== 'essay' && (
+      <p class="credits">
+        {issue.format === 'adapted' ? (
+          <span>
+            Written with AI from <a href={issue.url} target="_blank" rel="noopener">“{issue.sourceTitle}” on {issue.publisher}</a>
+          </span>
+        ) : (
+          <>
+            {issue.authors.length > 0 && <span>By {formatAuthors(issue.authors)}</span>}
+            <a href={issue.url} target="_blank" rel="noopener">{issue.publisher}</a>
+          </>
+        )}
+        {issue.format !== 'summary' && <a href={issue.license.url} target="_blank" rel="noopener license">{issue.license.name}</a>}
+      </p>
+    )}
   </header>
 
   {isReadable ? (
     <>
       {issue.format === 'essay' && issue.photo && (
         <figure class="lead-photo" style={`--photo-color: ${issue.photo.color}`}>
-          <img src={issue.photo.url} alt={issue.photo.alt} width="1600" height="1000" />
+          <img src={issue.photo.url} alt={issue.photo.alt} width="1600" height="900" />
           <figcaption>
-            Photo by <a href={issue.photo.photographerUrl} target="_blank" rel="noopener">{issue.photo.photographer}</a>{' on '}
+            <a href={issue.photo.photographerUrl} target="_blank" rel="noopener">{issue.photo.photographer}</a>{' / '}
             <a href={issue.photo.sourceUrl} target="_blank" rel="noopener">Unsplash</a>
           </figcaption>
         </figure>

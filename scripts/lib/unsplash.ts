@@ -3,7 +3,7 @@ import { fetchJson } from './http.ts';
 
 const apiUrl = 'https://api.unsplash.com';
 const referral = 'utm_source=curio&utm_medium=referral';
-const imageSize = 'auto=format&fit=crop&w=1600&h=1000&q=75';
+const imageSize = 'auto=format&fit=crop&w=1600&h=900&q=75';
 
 export interface UnsplashPhoto {
   alt_description: string | null;

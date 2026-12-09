@@ -70,7 +70,7 @@ describe('claudeWriter', () => {
 describe('toPhoto', () => {
   it('sizes the image and credits the photographer with a referral link', () => {
     expect(toPhoto(unsplashPhoto, 'grass')).toEqual({
-      url: 'https://images.unsplash.com/photo-1?ixid=abc&auto=format&fit=crop&w=1600&h=1000&q=75',
+      url: 'https://images.unsplash.com/photo-1?ixid=abc&auto=format&fit=crop&w=1600&h=900&q=75',
       alt: 'woman lying on green grass',
       color: '#264026',
       photographer: 'Ana Lee',

@@ -13,7 +13,7 @@
   --sans: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
   --reading-font: var(--serif);
   --text-size: 1.25rem;
-  --column: 52rem;
+  --column: 60rem;
 }
 
 :root[data-theme='paper'] {
@@ -76,8 +76,7 @@ body {
 }
 
 main,
-.masthead,
-.colophon {
+.masthead {
   width: min(100% - 2.5rem, var(--column));
   margin-inline: auto;
 }
@@ -112,14 +111,14 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.5rem 0 1.25rem;
+  padding: 0.9rem 0 0.8rem;
   border-bottom: 1px solid var(--rule);
   font-family: var(--sans);
 }
 
 .wordmark {
   font-family: var(--serif);
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-style: italic;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -162,7 +161,7 @@ button {
 
 .reader-menu {
   position: fixed;
-  inset: 4.75rem max(1.25rem, calc((100vw - var(--column)) / 2)) auto auto;
+  inset: 3.75rem max(1.25rem, calc((100vw - var(--column)) / 2)) auto auto;
   width: min(19rem, calc(100vw - 2.5rem));
   margin: 0;
   padding: 1.25rem;
@@ -240,26 +239,23 @@ button {
   }
 }
 
-.issue-line {
-  display: flex;
-  justify-content: space-between;
-  margin: 1.5rem 0 0;
-  font-family: var(--sans);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
+.article-header {
+  padding: 2rem 0 1.75rem;
 }
 
-.article-header {
-  padding: 3rem 0 2.25rem;
+.kicker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
 }
 
 .kicker {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5em;
-  margin: 0 0 1.25rem;
+  margin: 0;
   font-family: var(--sans);
   font-size: 0.875rem;
   color: var(--muted);
@@ -274,7 +270,7 @@ button {
 
 h1 {
   margin: 0;
-  font-size: clamp(2rem, 5.5vw, 2.875rem);
+  font-size: clamp(1.75rem, 4.5vw, 2.5rem);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
@@ -282,31 +278,21 @@ h1 {
 }
 
 .dek {
-  margin: 1.25rem 0 0;
-  font-size: calc(var(--text-size) * 1.05);
+  margin: 0.75rem 0 0;
+  font-size: var(--text-size);
   line-height: 1.55;
   color: var(--ink-soft);
   text-wrap: pretty;
-}
-
-.byline {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 1.75rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--rule);
-  font-family: var(--sans);
-  font-size: 0.9375rem;
-  color: var(--ink-soft);
 }
 
 .credits {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35em 1em;
-  margin: 0;
+  margin: 1rem 0 0;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  color: var(--muted);
 }
 
 .credits a {
@@ -389,28 +375,41 @@ h1 {
 }
 
 .lead-photo {
-  margin: 0 0 2.5rem;
+  position: relative;
+  margin: 0 0 2rem;
 }
 
 .lead-photo img {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 8 / 5;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: 14px;
   background: var(--photo-color, var(--rule));
 }
 
 .lead-photo figcaption {
-  margin-top: 0.6rem;
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.35);
+  color: rgb(255 255 255 / 0.85);
   font-family: var(--sans);
-  font-size: 0.75rem;
-  color: var(--muted);
+  font-size: 0.6875rem;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+.lead-photo:hover figcaption {
+  opacity: 1;
 }
 
 .lead-photo figcaption a {
   color: inherit;
+  text-decoration: none;
 }
 
 .takeaway {
@@ -602,22 +601,13 @@ h1 {
   color: var(--ink-soft);
 }
 
-.colophon {
-  padding: 2rem 0 3rem;
-  border-top: 1px solid var(--rule);
-  font-family: var(--sans);
-  font-size: 0.8125rem;
-  line-height: 1.6;
-  color: var(--muted);
-}
-
 [hidden] {
   display: none !important;
 }
 
 @media (max-width: 30rem) {
   .article-header {
-    padding-top: 2.25rem;
+    padding-top: 1.5rem;
   }
 
   .prose {
