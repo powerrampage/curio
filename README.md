@@ -115,6 +115,8 @@ The jobs live in [.gitlab-ci.yml](.gitlab-ci.yml). Each job first pulls the late
 
 5. **Test it.** Click the ▶ button next to **Daily issue**, then check that a new commit appears on GitHub.
 
+To swap today's issue from GitLab, go to **Build → Pipelines → Run pipeline** and add the variables `TASK=daily` and `REPLACE=true`.
+
 The old GitHub Actions workflows are still in `.github/workflows` but disabled.
 
 ## Reading reminders (ntfy)
