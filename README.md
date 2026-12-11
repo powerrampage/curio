@@ -119,6 +119,15 @@ To swap today's issue from GitLab, go to **Build → Pipelines → Run pipeline*
 
 The old GitHub Actions workflows are still in `.github/workflows` but disabled.
 
+## Install on your phone
+
+Curio is a PWA, so you can install it like an app. Pages you've opened, including the day's story, stay readable offline.
+
+- **iPhone (Safari):** open the site, tap **Share → Add to Home Screen**.
+- **Android (Chrome):** open the site, tap **⋮ → Add to Home screen** (or **Install app**).
+
+The manifest is [public/manifest.webmanifest](public/manifest.webmanifest) and the offline cache is [public/sw.js](public/sw.js): pages are fetched from the network first and fall back to the cache, while fonts, scripts and photos are served from the cache.
+
 ## Reading reminders (ntfy)
 
 Curio sends phone notifications through [ntfy.sh](https://ntfy.sh) to the topic in [src/lib/ntfy.ts](src/lib/ntfy.ts). They arrive at **08:00**, **14:30** and **20:00** Tashkent time (the GitLab pipeline schedules above). Each one shows the headline, topic and reading time. Tapping it opens the story.
