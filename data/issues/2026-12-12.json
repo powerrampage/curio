@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-12",
+  "format": "essay",
+  "title": "The Ten-Second Itch",
+  "topic": "Modern life",
+  "summary": "Every small pause is a chance to notice what you actually want.",
+  "wordCount": 399,
+  "readingMinutes": 2,
+  "html": "<p>Imagine Maya standing in a queue at the bank. The line barely moves, and her hand is already in her pocket. Before she thinks about it, her thumb unlocks the screen and starts scrolling through strangers' lunches. Five minutes later, she cannot remember a single post, and the queue is still there. Does this sound familiar? If it does, you are not lazy. You are human, and your phone is very good at its job.</p><p>Most of us now treat the phone as a <strong>default setting</strong> for every spare moment. We reach for it at bus stops, in lifts and while the kettle boils. The screen fills the gap before we can even feel bored.</p><h2>Why It Is So Hard to Stop</h2><p>Many psychologists believe that habits work through a simple loop: a cue, an action and a reward. A buzz or a quiet moment is the cue, scrolling is the action, and a new photo or message is the reward. Because the rewards come at random, the brain keeps checking, hoping for the next good surprise.</p><p>Apps are designed to <strong>keep you hooked</strong>, so the urge is not a personal failure. Scientists are still not sure exactly how much attention this costs us over a whole day, so be careful of anyone who gives you a precise number.</p><h2>Small Ways to Push Back</h2><p>You do not need to <strong>give up your phone</strong> to feel more in control. Try turning off most notifications, so the device stops calling you every few minutes. You could also leave the phone in another room during meals or when you study.</p><p>When you feel the itch, pause for ten seconds and ask yourself what you want. Sometimes the answer is information, and that is fine. Often the answer is just a break from a hard moment, and you can <strong>sit with that feeling</strong> for a little longer than usual.</p><h2>The Other Side of the Story</h2><p>Of course, the phone is also a lifeline. It helps us <strong>keep up with</strong> family abroad, find study materials and check directions when we are lost. Cutting it out completely is neither realistic nor necessary for most people.</p><p>The real goal is not to be perfect. It is to <strong>cut back</strong> on the moments you did not choose, and to keep the moments you do. Some waiting will still feel boring or stressful, and that is normal too.</p>",
+  "takeaway": "The next time your thumb moves on its own, ask it where it thinks it is going.",
+  "questions": [
+    "What do you usually do in the first few seconds when you have a free moment?",
+    "Do you think it is possible to live in a city without constantly checking your phone? Why or why not?",
+    "When was the last time you felt bored, and did it turn into something useful or relaxing?"
+  ],
+  "photo": {
+    "url": "https://images.unsplash.com/photo-1613481417091-d598f6f511de?ixid=M3wxMTU3NjIzfDB8MXxzZWFyY2h8MXx8d29tYW4lMjB3YWl0aW5nJTIwYXQlMjBidXMlMjBzdG9wfGVufDF8MHx8fDE3OTcwMzc4MTF8MA&ixlib=rb-4.1.0&auto=format&fit=crop&w=1600&h=900&q=75",
+    "alt": "woman in white dress standing near building during daytime",
+    "color": "#404040",
+    "photographer": "Johen Redman",
+    "photographerUrl": "https://unsplash.com/@johenredman?utm_source=curio&utm_medium=referral",
+    "sourceUrl": "https://unsplash.com/?utm_source=curio&utm_medium=referral"
+  }
+}
