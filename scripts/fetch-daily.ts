@@ -2,12 +2,10 @@ import type { Issue } from '../src/lib/types.ts';
 import { hasIssue, publishedTitles, saveIssue, skipIssue, usedUrls } from './lib/archive.ts';
 import { buildEssayIssue, buildIssue, errorMessage, NoSourcesReachable } from './lib/issue.ts';
 import { sources } from './lib/sources.ts';
-import { unsplashPhotos } from './lib/unsplash.ts';
 import { claudeWriter } from './lib/writer.ts';
 
 const today = new Date().toISOString().slice(0, 10);
 const replaceToday = process.argv.includes('--replace') || process.env.REPLACE === 'true';
-const unsplashKey = process.env.UNSPLASH_ACCESS_KEY;
 
 async function main(): Promise<void> {
   if (hasIssue(today) && !replaceToday) {
@@ -39,7 +37,6 @@ async function essayIssue(alreadyPublished: Set<string>): Promise<Issue | undefi
       alreadyPublished,
       publishedTitles: await publishedTitles(),
       writer: claudeWriter(),
-      findPhoto: unsplashKey ? unsplashPhotos(unsplashKey) : undefined,
     });
   } catch (error) {
     console.warn(`No AI essay today (${errorMessage(error)}); using the feeds instead.`);
@@ -50,7 +47,7 @@ async function essayIssue(alreadyPublished: Set<string>): Promise<Issue | undefi
 function describe(issue: Issue): string {
   switch (issue.format) {
     case 'essay':
-      return `${issue.topic}, from "${issue.inspiration?.title}", ${issue.readingMinutes} min, ${issue.photo ? `photo by ${issue.photo.photographer}` : 'no photo'}`;
+      return `${issue.topic}, from "${issue.inspiration?.title}", ${issue.readingMinutes} min`;
     case 'summary':
       return `${issue.topic}, ${issue.publisher}, summary and link`;
     default:

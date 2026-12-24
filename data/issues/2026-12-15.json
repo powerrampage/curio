@@ -12,13 +12,5 @@
     "How do you usually behave when you cannot stop thinking about a mistake?",
     "Do you think social media makes people compare themselves more often than in the past? Why?",
     "What is one small activity that helps you calm down before sleep?"
-  ],
-  "photo": {
-    "url": "https://images.unsplash.com/photo-1761389294347-4e7b17731a5b?ixid=M3wxMTU3NjIzfDB8MXxzZWFyY2h8MXx8d29tYW4lMjBieSUyMGJlZHJvb20lMjB3aW5kb3d8ZW58MXwwfHx8MTc5NzI5NzA1Mnww&ixlib=rb-4.1.0&auto=format&fit=crop&w=1600&h=900&q=75",
-    "alt": "Woman looking out a large bay window",
-    "color": "#26260c",
-    "photographer": "Toby Osborn",
-    "photographerUrl": "https://unsplash.com/@tobyosborn?utm_source=curio&utm_medium=referral",
-    "sourceUrl": "https://unsplash.com/?utm_source=curio&utm_medium=referral"
-  }
+  ]
 }

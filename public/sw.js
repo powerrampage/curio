@@ -1,4 +1,4 @@
-const cacheName = 'curio-v1';
+const cacheName = 'curio-v2';
 const startPages = ['/', '/library/'];
 
 self.addEventListener('install', (event) => {
@@ -22,7 +22,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (request.mode === 'navigate') {
     event.respondWith(networkFirst(request));
-  } else if (url.pathname.startsWith('/_astro/') || url.pathname.startsWith('/icons/') || url.hostname === 'images.unsplash.com') {
+  } else if (url.pathname.startsWith('/_astro/') || url.pathname.startsWith('/icons/')) {
     event.respondWith(cacheFirst(request));
   }
 });
@@ -45,6 +45,6 @@ async function cacheFirst(request) {
   const cached = await cache.match(request);
   if (cached) return cached;
   const response = await fetch(request);
-  if (response.ok || response.type === 'opaque') cache.put(request, response.clone());
+  if (response.ok) cache.put(request, response.clone());
   return response;
 }

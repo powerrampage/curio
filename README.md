@@ -14,9 +14,8 @@ Each day Claude Haiku picks one fresh story from [New Scientist](https://www.new
 - **Facts:** the one-sentence summary is all Claude knows about the new study. It must state the finding only as the summary does, never add names, numbers, places or quotes about it, and explain the rest with well-established science. Everything is in its own words; New Scientist's text is never copied.
 - **Credit:** the page ends with "Inspired by "<headline>" in New Scientist", linking to the original story.
 - **Style:** B1–B2 English, short paragraphs, a hook at the start and the reader addressed as "you". Five to eight useful words and phrases are **highlighted**. The explainer ends with a takeaway line and three "Food for thought" questions that also work as IELTS speaking practice.
-- **Photo (optional):** with an `UNSPLASH_ACCESS_KEY`, Curio searches [Unsplash](https://unsplash.com/developers) for a matching photo and credits the photographer on it, as Unsplash's free API requires. Without the key, or if the search fails, the story is published without a photo.
 - **Checks:** a story shorter than 350 words or longer than 1,000 words is rejected, as is one where the model stops early.
-- **Cost:** under a cent a day with `claude-haiku-5-5`. Unsplash and the New Scientist feeds are free.
+- **Cost:** under a cent a day with `claude-haiku-5-5`. The New Scientist feeds are free.
 
 Earlier issues (Wikipedia rewrites and everyday-life essays) stay in the archive as they were.
 
@@ -49,7 +48,7 @@ Images are always removed. News photos are usually licensed from agencies such a
 
 ## How a daily issue is picked
 
-`npm run fetch` (in [scripts/fetch-daily.ts](scripts/fetch-daily.ts)) shortlists today's New Scientist stories ([scripts/lib/newscientist.ts](scripts/lib/newscientist.ts)), asks Claude to pick one and write the explainer ([scripts/lib/writer.ts](scripts/lib/writer.ts)) and looks for a photo ([scripts/lib/unsplash.ts](scripts/lib/unsplash.ts)). If that fails, it uses the feeds:
+`npm run fetch` (in [scripts/fetch-daily.ts](scripts/fetch-daily.ts)) shortlists today's New Scientist stories ([scripts/lib/newscientist.ts](scripts/lib/newscientist.ts)), asks Claude to pick one and write the explainer ([scripts/lib/writer.ts](scripts/lib/writer.ts)) If that fails, it uses the feeds:
 
 1. Fetches the feeds listed in [scripts/lib/sources.ts](scripts/lib/sources.ts).
 2. Strips page furniture, images, embedded posts and unsafe markup from each article, and podcast promos from summaries.
@@ -82,7 +81,7 @@ Other commands:
 ```bash
 npm test           # unit tests for parsing, cleaning, selection and adaptation
 npm run check      # type check
-npm run fetch      # fetch today's issue into data/issues/ (put ANTHROPIC_API_KEY=... and optionally UNSPLASH_ACCESS_KEY=... in .env)
+npm run fetch      # fetch today's issue into data/issues/ (put ANTHROPIC_API_KEY=... in .env)
 npm run fetch:another  # swap today's issue for a different article
 npm run remind morning # send today's reminder (morning, afternoon or evening; needs SITE_URL)
 npm run build      # static site in dist/
@@ -103,8 +102,7 @@ The jobs live in [.gitlab-ci.yml](.gitlab-ci.yml). Each job first pulls the late
 3. **Add the CI variables.** In the GitLab project go to **Settings → CI/CD → Variables**. Mark them all as **Masked**, and leave **Protect variable** unticked:
    - `ANTHROPIC_API_KEY`: your Anthropic key,
    - `GITHUB_TOKEN`: the token from step 1,
-   - `SITE_URL`: your Vercel address,
-   - `UNSPLASH_ACCESS_KEY` (optional): the Access Key of a free Unsplash app, for photos.
+   - `SITE_URL`: your Vercel address.
 4. **Create four pipeline schedules.** Go to **Build → Pipeline schedules**, set the time zone to **Tashkent** for each, and add the variables shown:
 
    | Description | Cron | Variables |
@@ -127,7 +125,7 @@ Curio is a PWA, so you can install it like an app. Pages you've opened, includin
 - **iPhone (Safari):** open the site, tap **Share → Add to Home Screen**.
 - **Android (Chrome):** open the site, tap **⋮ → Add to Home screen** (or **Install app**).
 
-The manifest is [public/manifest.webmanifest](public/manifest.webmanifest) and the offline cache is [public/sw.js](public/sw.js): pages are fetched from the network first and fall back to the cache, while fonts, scripts and photos are served from the cache.
+The manifest is [public/manifest.webmanifest](public/manifest.webmanifest) and the offline cache is [public/sw.js](public/sw.js): pages are fetched from the network first and fall back to the cache, while fonts, scripts and icons are served from the cache.
 
 ## Reading reminders (ntfy)
 
@@ -150,7 +148,7 @@ To change the times, edit the pipeline schedules in GitLab. ntfy topics are publ
 ## Project layout
 
 ```
-scripts/            daily fetcher (New Scientist story → Claude explainer with an Unsplash photo, or feeds → cleaned article; then a JSON issue)
+scripts/            daily fetcher (New Scientist story → Claude explainer, or feeds → cleaned article; then a JSON issue)
 scripts/tests/      Vitest tests with small fixture feeds
 data/issues/        the archive, one JSON file per day
 src/pages/          home, /a/[date], /library

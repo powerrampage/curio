@@ -12,13 +12,5 @@
     "When was the last time you caught a yawn from someone else, and who was it?",
     "Do you think yawning is a way of showing empathy, or is it just a simple reflex?",
     "What other small actions do people copy without noticing?"
-  ],
-  "photo": {
-    "url": "https://images.unsplash.com/photo-1713946598534-a20fd25a4d1d?ixid=M3wxMTU3NjIzfDB8MXxzZWFyY2h8MXx8dGlyZWQlMjB3b21hbiUyMGF0JTIwZGVza3xlbnwxfDB8fHwxNzk3MjEwNjU5fDA&ixlib=rb-4.1.0&auto=format&fit=crop&w=1600&h=900&q=75",
-    "alt": "a woman sitting at a table with a laptop in front of her",
-    "color": "#262626",
-    "photographer": "Vitaly Gariev",
-    "photographerUrl": "https://unsplash.com/@silverkblack?utm_source=curio&utm_medium=referral",
-    "sourceUrl": "https://unsplash.com/?utm_source=curio&utm_medium=referral"
-  }
+  ]
 }

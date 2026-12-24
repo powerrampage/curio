@@ -12,13 +12,5 @@
     "How often do you check your phone without a clear reason, and what usually triggers it?",
     "Do you think people expect too fast a reply to messages today, and why?",
     "What is one activity you could do offline that would help you relax or focus more?"
-  ],
-  "photo": {
-    "url": "https://images.unsplash.com/photo-1630343710506-89f8b9f21d31?ixid=M3wxMTU3NjIzfDB8MXxzZWFyY2h8MXx8d29tYW4lMjByZWFkaW5nJTIwcGFwZXIlMjBib29rfGVufDF8MHx8fDE3OTc1NTYyNjZ8MA&ixlib=rb-4.1.0&auto=format&fit=crop&w=1600&h=900&q=75",
-    "alt": "person reading book on brown and beige textile",
-    "color": "#a6a68c",
-    "photographer": "Clay Banks",
-    "photographerUrl": "https://unsplash.com/@claybanks?utm_source=curio&utm_medium=referral",
-    "sourceUrl": "https://unsplash.com/?utm_source=curio&utm_medium=referral"
-  }
+  ]
 }

@@ -1,11 +1,10 @@
-import { scienceTopics, type EssayIssue, type Issue, type Photo, type ScienceTopic } from '../../src/lib/types.ts';
+import { scienceTopics, type EssayIssue, type Issue, type ScienceTopic } from '../../src/lib/types.ts';
 import { toCandidate, withoutDuplicateUrls, type Candidate } from './candidates.ts';
 import { fetchText } from './http.ts';
 import { fetchSparks, newScientist, type Spark } from './newscientist.ts';
 import { parseFeed } from './parse.ts';
 import { pickArticle, rotationFor } from './select.ts';
 import type { Source } from './sources.ts';
-import type { PhotoFinder } from './unsplash.ts';
 import type { Essay, Writer } from './writer.ts';
 
 const wordsPerMinute = 200;
@@ -22,7 +21,6 @@ export interface EssayIssueRequest {
   publishedTitles: string[];
   writer: Writer;
   findSparks?: SparkFinder;
-  findPhoto?: PhotoFinder;
 }
 
 export type SparkFinder = (topic: ScienceTopic, issueDate: string, alreadyPublished: Set<string>) => Promise<Spark[]>;
@@ -35,22 +33,12 @@ export async function buildEssayIssue(request: EssayIssueRequest): Promise<Essay
     const sparks = await findSparks(topic, request.date, request.alreadyPublished);
     if (sparks.length === 0) continue;
     const { spark, essay } = await writer.write(topic, sparks, request.publishedTitles);
-    const photo = request.findPhoto && (await photoFor(essay.photoQuery, request.findPhoto));
-    return toEssayIssue(essay, topic, request.date, spark, photo);
+    return toEssayIssue(essay, topic, request.date, spark);
   }
   return undefined;
 }
 
-async function photoFor(query: string, findPhoto: PhotoFinder): Promise<Photo | undefined> {
-  try {
-    return await findPhoto(query);
-  } catch (error) {
-    console.warn(`No photo for "${query}" (${errorMessage(error)}).`);
-    return undefined;
-  }
-}
-
-export function toEssayIssue(essay: Essay, topic: ScienceTopic, date: string, spark: Spark, photo?: Photo): EssayIssue {
+export function toEssayIssue(essay: Essay, topic: ScienceTopic, date: string, spark: Spark): EssayIssue {
   return {
     date,
     format: 'essay',
@@ -63,7 +51,6 @@ export function toEssayIssue(essay: Essay, topic: ScienceTopic, date: string, sp
     takeaway: essay.takeaway,
     questions: essay.questions,
     inspiration: { title: spark.title, url: spark.url, publisher: newScientist },
-    ...(photo && { photo }),
   };
 }
 

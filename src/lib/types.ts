@@ -15,15 +15,6 @@ export interface License {
   url: string;
 }
 
-export interface Photo {
-  url: string;
-  alt: string;
-  color: string;
-  photographer: string;
-  photographerUrl: string;
-  sourceUrl: string;
-}
-
 interface IssueBase {
   date: string;
   title: string;
@@ -71,7 +62,6 @@ export interface EssayIssue extends IssueBase, Readable {
   takeaway: string;
   questions: string[];
   inspiration?: Inspiration;
-  photo?: Photo;
 }
 
 export type Issue = FullTextIssue | AdaptedIssue | SummaryIssue | EssayIssue;

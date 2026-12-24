@@ -17,7 +17,6 @@ const draftFormat = z.object({
   sections: z.array(z.object({ heading: z.string(), paragraphs: z.array(z.string()) })),
   takeaway: z.string(),
   questions: z.array(z.string()),
-  photoQuery: z.string(),
 });
 
 export type Draft = z.infer<typeof draftFormat>;
@@ -29,7 +28,6 @@ export interface Essay {
   wordCount: number;
   takeaway: string;
   questions: string[];
-  photoQuery: string;
 }
 
 export interface Explainer {
@@ -72,7 +70,6 @@ Fields:
 - sections: an opening section whose heading is an empty string, then 3 or 4 sections with short, plain headings.
 - takeaway: one memorable closing sentence the reader could carry through the day, not repeated in the sections.
 - questions: ${questionCount} short "food for thought" questions that invite the reader to reflect and would also work as IELTS speaking questions.
-- photoQuery: 2 to 4 English words for a real-life photo that suits the article, describing a visible scene with no text or famous people, such as "night sky over mountains".
 - Do not mention New Scientist; the app credits it.`;
 
 export function claudeWriter(client = new Anthropic()): Writer {
@@ -114,7 +111,6 @@ export function toEssay(draft: Draft): Essay {
     wordCount,
     takeaway: plain(draft.takeaway),
     questions: draft.questions.map(plain).filter(Boolean).slice(0, questionCount),
-    photoQuery: plain(draft.photoQuery),
   };
 }
 

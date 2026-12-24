@@ -47,15 +47,6 @@ const isReadable = issue.format !== 'summary';
 
   {isReadable ? (
     <>
-      {issue.format === 'essay' && issue.photo && (
-        <figure class="lead-photo" style={`--photo-color: ${issue.photo.color}`}>
-          <img src={issue.photo.url} alt={issue.photo.alt} width="1600" height="900" />
-          <figcaption>
-            <a href={issue.photo.photographerUrl} target="_blank" rel="noopener">{issue.photo.photographer}</a>{' / '}
-            <a href={issue.photo.sourceUrl} target="_blank" rel="noopener">Unsplash</a>
-          </figcaption>
-        </figure>
-      )}
       <div class="prose" set:html={issue.html} />
       {issue.format === 'essay' && (
         <>
