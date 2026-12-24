@@ -1,8 +1,9 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
-import type { EssayTopic } from '../../src/lib/types.ts';
+import type { ScienceTopic } from '../../src/lib/types.ts';
 import { countWords } from './clean.ts';
+import type { Spark } from './newscientist.ts';
 
 const model = 'claude-haiku-5-5';
 const minWords = 350;
@@ -10,6 +11,7 @@ const maxWords = 1000;
 const questionCount = 3;
 
 const draftFormat = z.object({
+  pick: z.number().int(),
   title: z.string(),
   dek: z.string(),
   sections: z.array(z.object({ heading: z.string(), paragraphs: z.array(z.string()) })),
@@ -30,60 +32,57 @@ export interface Essay {
   photoQuery: string;
 }
 
-export interface Writer {
-  write(topic: EssayTopic, publishedTitles: string[]): Promise<Essay>;
+export interface Explainer {
+  spark: Spark;
+  essay: Essay;
 }
 
-const themes: Record<EssayTopic, string> = {
-  Mind: 'how we think and feel: overthinking, comparing ourselves with others, self-worth, boredom, regret, gratitude, being kind to yourself',
-  Habits:
-    'growing as a person: focus, discipline, motivation, the comfort zone, procrastination, small daily routines, starting again after failure',
-  Relationships:
-    'the people in our lives: friendship, family, saying no, healthy boundaries, loneliness, forgiveness, letting people go',
-  'Modern life':
-    'life today: social media, phones and attention, the right to be offline, always being in a hurry, shopping, city life, too much information',
-  'Work & study': 'learning and success: talent and effort, failure, studying smarter, ambition, money habits, finding meaning in work',
-  'Curious questions':
-    'one everyday "why do we…?" question about the body, the mind or the world, such as why we want cold water after something sweet or why yawning is contagious',
-};
+export interface Writer {
+  write(topic: ScienceTopic, sparks: Spark[], publishedTitles: string[]): Promise<Explainer>;
+}
 
-const instructions = `You write today's article for a daily reading app, in the style of short, popular magazine posts about everyday life and personal growth.
-The readers are adults preparing for the IELTS exam. Most of them rarely read for fun, but they will read something that feels like it is about them.
+const instructions = `You write today's article for a daily reading app, in the style of short, popular magazine posts.
+The readers are adults preparing for the IELTS exam. Most of them rarely read for fun, but they will read something that makes them curious or feels connected to their own life.
 
-Choosing the subject:
-- Pick one specific, relatable idea within today's theme that makes a reader think "this is about me".
-- Good titles are a clear claim or a question, like "The Right to Be Offline", "It's Okay to Be Selfish", "Fast Life: Why Are We Always in a Hurry?" or "The Comfort Zone Trap".
-- Do not repeat or closely echo any of the published titles.
+You get a numbered list of recent New Scientist headlines, each with its one-sentence summary, all on today's subject.
 
-Style:
-- Talk to the reader as "you" and "we". Be warm, honest and a little bold, never preachy.
-- Open with a hook: a short everyday scene with a made-up first name, a surprising question, or a picture the reader can imagine.
-- Write clear English at B1 to B2 level: short sentences and paragraphs of two to four sentences.
-- Use natural vocabulary an IELTS candidate would want to borrow: strong collocations, phrasal verbs and linking phrases. Make every less common word clear from the sentence around it.
-- Put 5 to 8 of those useful words or phrases in bold with **double asterisks** the first time they appear. Bold only the word or phrase, never a whole sentence.
-- Use concrete examples from everyday life: phones, study, work, friends, family.
-- Before the end, show the other side or the limit of the idea.
-- Length: 450 to 700 words.
+Choosing the story:
+- pick: the number of the story an ordinary reader would most want to read about: surprising, useful or connected to everyday life.
+- Skip book and film picks, opinion columns, reviews, and stories that need a lot of specialist background to enjoy.
+- Do not choose a story that repeats a subject among the published titles.
 
-Honesty:
-- Write about ideas and everyday experience, not news. Never invent statistics, percentages, dates, studies, experts or quotes. Say "many psychologists believe…" only about ideas that are widely accepted.
-- For curious questions, explain only well-established science in simple words, and say so when scientists are not sure.
+Facts:
+- The summary is all you know about the new study. State its finding only as the summary does, and attribute it, for example "scientists have found" or "a new study suggests". Never add names, numbers, places, dates, methods or quotes about it.
+- Spend most of the article on the background a curious reader needs and on why the finding matters to people, using only well-established science. Say so when scientists are not sure.
+- Write everything in your own words. Do not copy the headline or the summary.
 - Give no medical, financial or legal advice beyond common sense.
 
+Style:
+- Talk to the reader as "you" and "we". Be warm, clear and curious, never dry.
+- Open with a hook: a surprising question, an everyday moment, or a picture the reader can imagine.
+- Write clear English at B1 to B2 level: short sentences and paragraphs of two to four sentences.
+- Explain every technical term in plain words the first time it appears.
+- Use natural vocabulary an IELTS candidate would want to borrow: strong collocations, phrasal verbs and linking phrases. Make every less common word clear from the sentence around it.
+- Put 5 to 8 of those useful words or phrases in bold with **double asterisks** the first time they appear. Bold only the word or phrase, never a whole sentence.
+- Length: 450 to 700 words.
+
 Fields:
-- title: short and memorable, in Title Case.
-- dek: one tagline sentence under the title, such as "What you water grows, what you ignore fades."
+- title: short and memorable, in Title Case, different from the New Scientist headline.
+- dek: one tagline sentence under the title.
 - sections: an opening section whose heading is an empty string, then 3 or 4 sections with short, plain headings.
 - takeaway: one memorable closing sentence the reader could carry through the day, not repeated in the sections.
 - questions: ${questionCount} short "food for thought" questions that invite the reader to reflect and would also work as IELTS speaking questions.
-- photoQuery: 2 to 4 English words for a calm, real-life photo that suits the article, describing a visible scene with no text or famous people, such as "woman reading by window".`;
+- photoQuery: 2 to 4 English words for a real-life photo that suits the article, describing a visible scene with no text or famous people, such as "night sky over mountains".
+- Do not mention New Scientist; the app credits it.`;
 
 export function claudeWriter(client = new Anthropic()): Writer {
   return {
-    async write(topic, publishedTitles) {
+    async write(topic, sparks, publishedTitles) {
+      const stories = sparks.map((spark, index) => `${index + 1}. ${spark.title}\n   ${spark.summary}`).join('\n');
       const published = publishedTitles.length > 0 ? publishedTitles.map((title) => `- ${title}`).join('\n') : 'None yet.';
-      const content = `Today's theme: ${topic}, meaning ${themes[topic]}.\n\nPublished titles:\n${published}`;
-      return toEssay(await draft(client, content));
+      const content = `Today's subject: ${topic}\n\nStories:\n${stories}\n\nPublished titles:\n${published}`;
+      const result = await draft(client, content);
+      return { spark: sparks[result.pick - 1] ?? sparks[0], essay: toEssay(result) };
     },
   };
 }

@@ -1,6 +1,7 @@
 import type Anthropic from '@anthropic-ai/sdk';
 import { describe, expect, it, vi } from 'vitest';
-import { buildEssayIssue, toEssayIssue } from '../lib/issue.ts';
+import { buildEssayIssue, toEssayIssue, type SparkFinder } from '../lib/issue.ts';
+import type { Spark } from '../lib/newscientist.ts';
 import { toPhoto, type UnsplashPhoto } from '../lib/unsplash.ts';
 import { claudeWriter, toEssay, type Draft, type Writer } from '../lib/writer.ts';
 
@@ -9,6 +10,7 @@ const tenWordSentence = 'We check our phones before we get out of bed. ';
 function draft(wordsPerParagraph = 50): Draft {
   const paragraph = tenWordSentence.repeat(wordsPerParagraph / 10).trim();
   return {
+    pick: 2,
     title: ' The Right to Be **Offline** ',
     dek: 'Why a quiet hour is worth more than a busy one.',
     sections: [
@@ -57,13 +59,28 @@ describe('toEssay', () => {
   });
 });
 
+const sparks: Spark[] = ['Phones and sleep', 'Why cats purr'].map((title, index) => ({
+  title,
+  summary: `${title}, summarised.`,
+  url: `https://www.newscientist.com/article/${index}/`,
+  published: '2026-12-20T10:00:00.000Z',
+}));
+
 describe('claudeWriter', () => {
-  it('returns the essay Claude wrote', async () => {
-    expect((await claudeWriter(fakeClient(draft())).write('Modern life', [])).photoQuery).toBe('person lying on grass');
+  it('returns the story Claude picked and the essay it wrote', async () => {
+    const { spark, essay } = await claudeWriter(fakeClient(draft())).write('Nature', sparks, []);
+
+    expect(spark.title).toBe('Why cats purr');
+    expect(essay.photoQuery).toBe('person lying on grass');
+  });
+
+  it('falls back to the first story when the pick is out of range', async () => {
+    const { spark } = await claudeWriter(fakeClient({ ...draft(), pick: 9 })).write('Nature', sparks, []);
+    expect(spark.title).toBe('Phones and sleep');
   });
 
   it('fails when Claude stops early', async () => {
-    await expect(claudeWriter(fakeClient(null, 'refusal')).write('Mind', [])).rejects.toThrow('stopped early (refusal)');
+    await expect(claudeWriter(fakeClient(null, 'refusal')).write('Mind', sparks, [])).rejects.toThrow('stopped early (refusal)');
   });
 });
 
@@ -81,19 +98,31 @@ describe('toPhoto', () => {
 });
 
 describe('buildEssayIssue', () => {
-  const writer: Writer = { write: async () => toEssay(draft()) };
+  const writer: Writer = { write: async (_topic, [spark]) => ({ spark, essay: toEssay(draft()) }) };
+  const request = { date: '2026-12-09', alreadyPublished: new Set<string>(), publishedTitles: [], writer };
 
-  it('builds an essay issue on the theme of the day', async () => {
-    const issue = await buildEssayIssue({ date: '2026-12-09', publishedTitles: [], writer });
+  it('moves on to the next subject when one has no fresh stories', async () => {
+    const asked: string[] = [];
+    const findSparks: SparkFinder = async (topic) => {
+      asked.push(topic);
+      return asked.length === 1 ? [] : sparks;
+    };
 
+    const issue = await buildEssayIssue({ ...request, findSparks });
+
+    expect(asked).toHaveLength(2);
     expect(issue).toMatchObject({
       format: 'essay',
-      date: '2026-12-09',
+      topic: asked[1],
       title: 'The Right to Be Offline',
       summary: 'Why a quiet hour is worth more than a busy one.',
-      readingMinutes: 2,
+      inspiration: { title: 'Phones and sleep', url: 'https://www.newscientist.com/article/0/', publisher: 'New Scientist' },
     });
     expect(issue).not.toHaveProperty('photo');
+  });
+
+  it('gives up when no subject has a fresh story', async () => {
+    expect(await buildEssayIssue({ ...request, findSparks: async () => [] })).toBeUndefined();
   });
 
   it('publishes without a photo when the photo search fails', async () => {
@@ -102,13 +131,13 @@ describe('buildEssayIssue', () => {
       throw new Error('401 Unauthorized');
     };
 
-    const issue = await buildEssayIssue({ date: '2026-12-09', publishedTitles: [], writer, findPhoto });
+    const issue = await buildEssayIssue({ ...request, findSparks: async () => sparks, findPhoto });
 
     expect(issue).not.toHaveProperty('photo');
   });
 
   it('keeps the photo it found', () => {
     const photo = toPhoto(unsplashPhoto, 'grass');
-    expect(toEssayIssue(toEssay(draft()), 'Mind', '2026-12-09', photo).photo).toBe(photo);
+    expect(toEssayIssue(toEssay(draft()), 'Mind', '2026-12-09', sparks[0], photo).photo).toBe(photo);
   });
 });

@@ -1,6 +1,7 @@
-import { essayTopics, type EssayIssue, type EssayTopic, type Issue, type Photo } from '../../src/lib/types.ts';
+import { scienceTopics, type EssayIssue, type Issue, type Photo, type ScienceTopic } from '../../src/lib/types.ts';
 import { toCandidate, withoutDuplicateUrls, type Candidate } from './candidates.ts';
 import { fetchText } from './http.ts';
+import { fetchSparks, newScientist, type Spark } from './newscientist.ts';
 import { parseFeed } from './parse.ts';
 import { pickArticle, rotationFor } from './select.ts';
 import type { Source } from './sources.ts';
@@ -17,18 +18,27 @@ export interface IssueRequest {
 
 export interface EssayIssueRequest {
   date: string;
+  alreadyPublished: Set<string>;
   publishedTitles: string[];
   writer: Writer;
+  findSparks?: SparkFinder;
   findPhoto?: PhotoFinder;
 }
 
+export type SparkFinder = (topic: ScienceTopic, issueDate: string, alreadyPublished: Set<string>) => Promise<Spark[]>;
+
 export class NoSourcesReachable extends Error {}
 
-export async function buildEssayIssue(request: EssayIssueRequest): Promise<EssayIssue> {
-  const [topic] = rotationFor(essayTopics, request.date);
-  const essay = await request.writer.write(topic, request.publishedTitles);
-  const photo = request.findPhoto && (await photoFor(essay.photoQuery, request.findPhoto));
-  return toEssayIssue(essay, topic, request.date, photo);
+export async function buildEssayIssue(request: EssayIssueRequest): Promise<EssayIssue | undefined> {
+  const { writer, findSparks = fetchSparks } = request;
+  for (const topic of rotationFor(scienceTopics, request.date)) {
+    const sparks = await findSparks(topic, request.date, request.alreadyPublished);
+    if (sparks.length === 0) continue;
+    const { spark, essay } = await writer.write(topic, sparks, request.publishedTitles);
+    const photo = request.findPhoto && (await photoFor(essay.photoQuery, request.findPhoto));
+    return toEssayIssue(essay, topic, request.date, spark, photo);
+  }
+  return undefined;
 }
 
 async function photoFor(query: string, findPhoto: PhotoFinder): Promise<Photo | undefined> {
@@ -40,7 +50,7 @@ async function photoFor(query: string, findPhoto: PhotoFinder): Promise<Photo | 
   }
 }
 
-export function toEssayIssue(essay: Essay, topic: EssayTopic, date: string, photo?: Photo): EssayIssue {
+export function toEssayIssue(essay: Essay, topic: ScienceTopic, date: string, spark: Spark, photo?: Photo): EssayIssue {
   return {
     date,
     format: 'essay',
@@ -52,6 +62,7 @@ export function toEssayIssue(essay: Essay, topic: EssayTopic, date: string, phot
     html: essay.html,
     takeaway: essay.takeaway,
     questions: essay.questions,
+    inspiration: { title: spark.title, url: spark.url, publisher: newScientist },
     ...(photo && { photo }),
   };
 }

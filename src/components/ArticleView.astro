@@ -68,6 +68,13 @@ const isReadable = issue.format !== 'summary';
               </ul>
             </aside>
           )}
+          {issue.inspiration && (
+            <p class="inspiration">
+              Inspired by{' '}
+              <a href={issue.inspiration.url} target="_blank" rel="noopener">“{issue.inspiration.title}”</a>
+              {' in '}{issue.inspiration.publisher}
+            </p>
+          )}
         </>
       )}
       <div data-reading-end aria-hidden="true"></div>

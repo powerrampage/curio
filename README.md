@@ -6,22 +6,23 @@ It's a static [Astro](https://astro.build) site. A scheduled GitLab CI pipeline 
 
 ## Where the articles come from
 
-### AI essay (the usual daily story)
+### Science explainer (the usual daily story)
 
-Each day Claude Haiku writes a short, original essay in the style of popular magazine posts: think "The Right to Be Offline", "It's Okay to Be Selfish" or "Why Do We Want Cold Water After Something Sweet?". It's written for IELTS learners who rarely read for fun.
+Each day Claude Haiku picks one fresh story from [New Scientist](https://www.newscientist.com) and writes its own short, easy explainer about it, in the style of popular magazine posts. It's written for IELTS learners who rarely read for fun.
 
-- **Themes:** the theme rotates daily through Mind, Habits, Relationships, Modern life, Work & study and Curious questions. Claude picks a specific idea within it and is given every earlier essay title so it doesn't repeat itself.
-- **Style:** B1–B2 English, short paragraphs, a hook at the start, the reader addressed as "you", and the other side of the idea before the end. Five to eight useful words and phrases are **highlighted**. The essay ends with a takeaway line and three "Food for thought" questions that also work as IELTS speaking practice.
-- **Honesty:** essays are about ideas and everyday life, not news. Claude is told never to invent statistics, studies, experts or quotes. The page says "Written with AI for Curio".
-- **Photo (optional):** with an `UNSPLASH_ACCESS_KEY`, Curio searches [Unsplash](https://unsplash.com/developers) for a photo that matches the essay and credits the photographer, as Unsplash's free API requires. Without the key, or if the search fails, the essay is published without a photo.
-- **Checks:** an essay shorter than 350 words or longer than 1,000 words is rejected, as is one where the model stops early.
-- **Cost:** under a cent a day with `claude-haiku-5-5`. Unsplash is free.
+- **Which story:** the subject rotates daily through ten New Scientist sections (Space, Health, Nature, Technology, Humans, Mind, Environment, Earth, Physics and Chemistry), so no subject repeats within ten days. Curio reads that section's public RSS feed, which has only a headline and one sentence per story. It keeps stories from the last 21 days that haven't been used, leaving out reviews, quizzes and similar. Claude picks the one an ordinary reader would most want to read. If a section has nothing fresh, Curio tries the next one.
+- **Facts:** the one-sentence summary is all Claude knows about the new study. It must state the finding only as the summary does, never add names, numbers, places or quotes about it, and explain the rest with well-established science. Everything is in its own words; New Scientist's text is never copied.
+- **Credit:** the page ends with "Inspired by "<headline>" in New Scientist", linking to the original story.
+- **Style:** B1–B2 English, short paragraphs, a hook at the start and the reader addressed as "you". Five to eight useful words and phrases are **highlighted**. The explainer ends with a takeaway line and three "Food for thought" questions that also work as IELTS speaking practice.
+- **Photo (optional):** with an `UNSPLASH_ACCESS_KEY`, Curio searches [Unsplash](https://unsplash.com/developers) for a matching photo and credits the photographer on it, as Unsplash's free API requires. Without the key, or if the search fails, the story is published without a photo.
+- **Checks:** a story shorter than 350 words or longer than 1,000 words is rejected, as is one where the model stops early.
+- **Cost:** under a cent a day with `claude-haiku-5-5`. Unsplash and the New Scientist feeds are free.
 
-Earlier issues that were rewritten from Wikipedia articles still show their source and licence.
+Earlier issues (Wikipedia rewrites and everyday-life essays) stay in the archive as they were.
 
 ### Feeds (the fallback)
 
-If the essay can't be made (no API key, the API is down, or the essay fails its checks), Curio falls back to publishers' feeds, each with a topic (Life, Health, Sport, History, Science or Culture), and never writes anything there. A story is shown in **full** when its licence allows it. Otherwise Curio shows the publisher's **own summary**, clearly labelled, with a button to read the rest on their site.
+If the explainer can't be made (no API key, New Scientist or the API is down, or the story fails its checks), Curio falls back to publishers' feeds, each with a topic (Life, Health, Sport, History, Science or Culture), and never writes anything there. A story is shown in **full** when its licence allows it. Otherwise Curio shows the publisher's **own summary**, clearly labelled, with a button to read the rest on their site.
 
 | Topic | Full text | Summary and link |
 | --- | --- | --- |
@@ -48,7 +49,7 @@ Images are always removed. News photos are usually licensed from agencies such a
 
 ## How a daily issue is picked
 
-`npm run fetch` (in [scripts/fetch-daily.ts](scripts/fetch-daily.ts)) first asks Claude for today's essay ([scripts/lib/writer.ts](scripts/lib/writer.ts)) and looks for a photo ([scripts/lib/unsplash.ts](scripts/lib/unsplash.ts)). If the essay fails, it uses the feeds:
+`npm run fetch` (in [scripts/fetch-daily.ts](scripts/fetch-daily.ts)) shortlists today's New Scientist stories ([scripts/lib/newscientist.ts](scripts/lib/newscientist.ts)), asks Claude to pick one and write the explainer ([scripts/lib/writer.ts](scripts/lib/writer.ts)) and looks for a photo ([scripts/lib/unsplash.ts](scripts/lib/unsplash.ts)). If that fails, it uses the feeds:
 
 1. Fetches the feeds listed in [scripts/lib/sources.ts](scripts/lib/sources.ts).
 2. Strips page furniture, images, embedded posts and unsafe markup from each article, and podcast promos from summaries.
@@ -149,7 +150,7 @@ To change the times, edit the pipeline schedules in GitLab. ntfy topics are publ
 ## Project layout
 
 ```
-scripts/            daily fetcher (Claude → essay with an Unsplash photo, or feeds → cleaned article; then a JSON issue)
+scripts/            daily fetcher (New Scientist story → Claude explainer with an Unsplash photo, or feeds → cleaned article; then a JSON issue)
 scripts/tests/      Vitest tests with small fixture feeds
 data/issues/        the archive, one JSON file per day
 src/pages/          home, /a/[date], /library

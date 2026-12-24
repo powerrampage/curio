@@ -1,12 +1,14 @@
 export const feedTopics = ['Life', 'Health', 'Sport', 'History', 'Science', 'Culture'] as const;
 
-export const essayTopics = ['Mind', 'Habits', 'Relationships', 'Modern life', 'Work & study', 'Curious questions'] as const;
+export const scienceTopics = ['Space', 'Health', 'Nature', 'Technology', 'Humans', 'Mind', 'Environment', 'Earth', 'Physics', 'Chemistry'] as const;
 
 export type FeedTopic = (typeof feedTopics)[number];
 
-export type EssayTopic = (typeof essayTopics)[number];
+export type ScienceTopic = (typeof scienceTopics)[number];
 
-export type Topic = FeedTopic | EssayTopic;
+type EarlierEssayTopic = 'Habits' | 'Relationships' | 'Modern life' | 'Work & study' | 'Curious questions';
+
+export type Topic = FeedTopic | ScienceTopic | EarlierEssayTopic;
 
 export interface License {
   name: string;
@@ -58,10 +60,17 @@ export interface SummaryIssue extends SourcedIssue {
   format: 'summary';
 }
 
+export interface Inspiration {
+  title: string;
+  url: string;
+  publisher: string;
+}
+
 export interface EssayIssue extends IssueBase, Readable {
   format: 'essay';
   takeaway: string;
   questions: string[];
+  inspiration?: Inspiration;
   photo?: Photo;
 }
 

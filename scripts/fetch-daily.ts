@@ -15,7 +15,8 @@ async function main(): Promise<void> {
     return;
   }
 
-  const issue = (await essayIssue()) ?? (await buildIssue({ date: today, alreadyPublished: await usedUrls(), sources }));
+  const alreadyPublished = await usedUrls();
+  const issue = (await essayIssue(alreadyPublished)) ?? (await buildIssue({ date: today, alreadyPublished, sources }));
 
   if (!issue) {
     console.log(`No other suitable article found for ${today}; keeping the current one.`);
@@ -31,10 +32,11 @@ async function main(): Promise<void> {
   console.log(`Saved "${issue.title}" (${describe(issue)}) to ${filePath}`);
 }
 
-async function essayIssue(): Promise<Issue | undefined> {
+async function essayIssue(alreadyPublished: Set<string>): Promise<Issue | undefined> {
   try {
     return await buildEssayIssue({
       date: today,
+      alreadyPublished,
       publishedTitles: await publishedTitles(),
       writer: claudeWriter(),
       findPhoto: unsplashKey ? unsplashPhotos(unsplashKey) : undefined,
@@ -48,7 +50,7 @@ async function essayIssue(): Promise<Issue | undefined> {
 function describe(issue: Issue): string {
   switch (issue.format) {
     case 'essay':
-      return `${issue.topic}, AI essay, ${issue.readingMinutes} min, ${issue.photo ? `photo by ${issue.photo.photographer}` : 'no photo'}`;
+      return `${issue.topic}, from "${issue.inspiration?.title}", ${issue.readingMinutes} min, ${issue.photo ? `photo by ${issue.photo.photographer}` : 'no photo'}`;
     case 'summary':
       return `${issue.topic}, ${issue.publisher}, summary and link`;
     default:

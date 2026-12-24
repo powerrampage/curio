@@ -451,6 +451,17 @@ h1 {
   margin-top: 0.6em;
 }
 
+.inspiration {
+  margin: 1.5rem 0 0;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.inspiration a {
+  color: var(--ink-soft);
+}
+
 .summary-panel {
   margin-top: 0.5rem;
   padding: 2rem;
