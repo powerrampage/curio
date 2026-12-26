@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-26",
+  "format": "essay",
+  "title": "Locked Doors in a Digital World",
+  "topic": "Technology",
+  "summary": "A week of attacks in Australia shows why your everyday online life needs stronger locks.",
+  "wordCount": 396,
+  "readingMinutes": 2,
+  "html": "<p>Imagine you open your banking app, order some groceries and send a parcel, all before breakfast. Now imagine that none of these services works, and nobody can tell you when they will be back. This is the kind of disruption that a recent run of cyberattacks caused in Australia.</p><p>Many of us rarely think about the invisible systems behind our daily tasks. We trust them until the moment they stop working. A new study suggests that this trust is more fragile than we think, especially now that criminals have powerful new tools.</p><h2>What Is a Cyberattack?</h2><p>A <strong>cyberattack</strong> is an attempt by criminals to break into computer systems. They may steal private information, switch off a service or lock files and demand money to unlock them. This last method is called ransomware, and it has caused serious problems for hospitals, schools and shops around the world.</p><p>Attackers often start with something small, such as a fake email that looks like it comes from your bank. Once they get in, they can move through a network and <strong>spread across</strong> many systems before anyone notices. That is why one weak point can affect a whole country's services.</p><h2>Why Artificial Intelligence Changes the Game</h2><p>Artificial intelligence, or AI, is software that can learn patterns and produce human-like text. Criminals can use it to write messages that sound natural, with no spelling mistakes and a friendly tone. In the past, many scam messages were easy to spot, but this is becoming harder.</p><p>AI can also help attackers search for weaknesses far more quickly than a person could. Experts agree that this is a real concern, but they are not sure how quickly the risk will grow. Most researchers believe that defenders can use AI too, so the race is still open.</p><h2>Small Habits, Big Protection</h2><p>Organisations need to <strong>keep up with</strong> software updates, because many attacks use old bugs that were already fixed. They also need staff training, since people are often the easiest way in. Regular backups of important files can mean the difference between a bad day and a disaster.</p><p>As an individual, you can take some simple steps. Use a different password for each important account, and turn on two-step verification where it is offered. If a message creates a sense of urgency, pause and check it through the official app or phone number before you act.</p>",
+  "takeaway": "Digital safety is no longer a job for experts alone; it is a daily habit that protects everyone.",
+  "questions": [
+    "How much do you rely on online services in your daily routine, and what would you do if they stopped working for a day?",
+    "Do you think artificial intelligence will make it easier or harder to protect personal information in the next ten years? Why?",
+    "What is one habit you could change this week to make your online accounts safer?"
+  ],
+  "inspiration": {
+    "title": "Australia’s week of cyber chaos is a taste of things to come",
+    "url": "https://www.newscientist.com/article/2604188-australias-week-of-cyber-chaos-is-a-taste-of-things-to-come/",
+    "publisher": "New Scientist"
+  }
+}
