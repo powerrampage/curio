@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-31",
+  "format": "essay",
+  "title": "The Cable That Never Loses Energy",
+  "topic": "Physics",
+  "summary": "A new discovery brings an old physics dream a little closer to your everyday life.",
+  "wordCount": 495,
+  "readingMinutes": 2,
+  "html": "<p>Imagine a power cable that carries electricity all the way across a city without wasting a single drop of energy. It sounds like science fiction, but physicists have chased this idea for more than a century. A new study suggests that scientists have found a material that comes close to making this dream real, and it works at a temperature much warmer than most of its rivals.</p><p>If you have ever noticed that your phone gets warm while it charges, you have seen a small version of the problem. Electricity always meets some <strong>electrical resistance</strong> as it moves through a wire, and that resistance turns part of the energy into heat. Multiply that tiny loss by millions of homes and you get a huge amount of wasted power, which is why engineers work so hard to reduce it.</p><h2>What Makes a Superconductor Special?</h2><p>A <strong>superconductor</strong> is a material that has no electrical resistance at all. When electricity flows through it, the current does not slow down or lose energy along the way. Think of a perfectly smooth slide where a child never stops moving, compared with a rough path full of bumps.</p><p>The effect was first noticed in 1911, when a scientist cooled mercury to an extremely low temperature and saw its resistance suddenly disappear. Since then, researchers have found many superconductors, but almost all of them only work when they are icy cold, far colder than any winter night. That is the main reason they are used mostly in hospitals and laboratories rather than in ordinary homes.</p><h2>Why This Finding Matters</h2><p>The new study suggests that a compound made from hydrogen, lanthanum and scandium behaves as a superconductor at temperatures close to the <strong>freezing point</strong> of water. That is a big <strong>breakthrough</strong>, because 0 degrees is far easier to reach than the deep cold needed before. Scientists have been trying for decades to push this limit upward, so each step forward is celebrated in research circles.</p><p>Still, we should be careful. Scientists are not yet sure how easy this material will be to make in large amounts, or whether it will stay stable outside a carefully controlled lab. Many promising ideas in physics take years to move from the lab bench to real life, and some never make the journey at all.</p><h2>Could It Reach Your Daily Life?</h2><p>If a superconductor could work at everyday temperatures, the effects would be felt everywhere. <strong>Power lines</strong> could carry electricity with far less waste, which might lower energy bills and reduce the amount of fuel needed to produce it. Trains could run on lighter, stronger magnets, and hospital scanners could become cheaper to run.</p><p>Of course, these are possibilities, not promises. We are still at an early stage, and it may be many years before any of this touches your kitchen or your commute. Still, it is exciting to think that a small change in temperature could one day change the way the whole world uses power.</p>",
+  "takeaway": "Sometimes the smallest change in the cold can start the biggest change in how we live.",
+  "questions": [
+    "What everyday electrical device do you use most, and how would your day change if it never needed to be charged?",
+    "Do you think it is worth spending public money on early science that may not help people for many years? Why or why not?",
+    "What is one scientific discovery from your lifetime that surprised you, and what did it make you think about the future?"
+  ],
+  "inspiration": {
+    "title": "Superconductor discovered that works at highest temperature yet",
+    "url": "https://www.newscientist.com/article/2604891-superconductor-discovered-that-works-at-highest-temperature-yet/",
+    "publisher": "New Scientist"
+  }
+}
